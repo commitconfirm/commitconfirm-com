@@ -1,6 +1,6 @@
 ## Hi there! 👋
 
-My name is Jimmy Taylor. This is my technical blog, although I have another one as well, [cosnentfactory.com](https://www.consentfactory.com), but all that content is moving over here. 
+My name is Jimmy Taylor. This is my technical blog, although I have another one as well, [consentfactory.com](https://www.consentfactory.com), but all that content is moving over here. 
 
 > **Disclaimer**:
 > 
