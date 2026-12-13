@@ -1,0 +1,21 @@
+{{- /* The replies to one comment (or, for parent 0, the top-level comments), oldest first. Calls itself for each reply. */ -}}
+{{- $comments := .comments -}}
+{{- with where $comments "parent" "eq" .parent }}
+<ol class="comment-list">
+  {{- range . }}
+  <li class="comment{{ if .author }} comment-by-author{{ end }}" id="comment-{{ .id }}">
+    <p class="comment-meta">
+      <span class="comment-name">{{ .name }}</span>
+      {{- if .author }} <span class="comment-author-label">Author</span>{{ end }}
+      <time class="comment-date time" datetime="{{ .date }}">{{ time.Format "January 2, 2006" .date }}</time>
+    </p>
+    <div class="comment-text">
+      {{- range split .text "\n\n" }}
+      <p>{{ . }}</p>
+      {{- end }}
+    </div>
+    {{- partial "legacy-comment-thread.html" (dict "comments" $comments "parent" .id) }}
+  </li>
+  {{- end }}
+</ol>
+{{- end -}}
