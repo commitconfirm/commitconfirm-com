@@ -229,6 +229,24 @@ class Links(Base):
                          '[x](http://plain.example.com/a?b=1&c=2 "T")\n')
         self.assertEqual(self.site.external_http, [("main-post", "http://plain.example.com/a?b=1&c=2")])
 
+    def test_old_account_github_links_point_at_the_new_account(self):
+        url = "https://github.com/olduser/tool/blob/master/a.py#L3"
+        out = self.md('<a href="%s">%s</a> and <a href="http://github.com/OldUser/notes">notes</a>' % (url, url))
+        new = "https://github.com/newuser/tool/blob/master/a.py#L3"
+        # The target changes; the visible text is the post's own and stays.
+        self.assertEqual(out, "[%s](%s) and [notes](https://github.com/newuser/notes)\n" % (url, new))
+        self.assertEqual(len(self.site.github_rewritten), 2)
+        self.assertEqual(self.site.external_http, [])
+
+    def test_old_account_link_to_an_unknown_repository_is_left_and_listed(self):
+        out = self.md('<a href="https://github.com/olduser/vanished">v</a> <a href="https://github.com/olduser">me</a> '
+                      '<a href="https://github.com/someone/tool">other</a>')
+        self.assertEqual(out, "[v](https://github.com/olduser/vanished) [me](https://github.com/olduser) "
+                              "[other](https://github.com/someone/tool)\n")
+        self.assertEqual(self.site.github_unchanged, [("main-post", "https://github.com/olduser/vanished"),
+                                                      ("main-post", "https://github.com/olduser")])
+        self.assertEqual(self.site.github_rewritten, [])
+
     def test_url_with_parentheses_is_bracketed(self):
         self.assertEqual(self.md('<a href="https://e.example/a_(b)">x</a>'), "[x](<https://e.example/a_(b)>)\n")
 

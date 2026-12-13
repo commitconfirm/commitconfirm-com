@@ -40,7 +40,7 @@ POINTS = {
     3: "Counts match the source (images, links, headings, list items, code blocks, blockquotes, captions)",
     4: "Code blocks are byte-identical to the decoded source; language is powershell or none",
     5: "Every image and upload link resolves to a file with the export's checksum",
-    6: "No forbidden strings in the output",
+    6: "No forbidden strings outside fenced code blocks",
     7: "Every #fragment link has a matching id",
     8: "Hugo builds with no warnings and internal links resolve",
     9: "Every old upload path exists in the built site",
@@ -425,16 +425,23 @@ FORBIDDEN = [
 
 
 def check_forbidden(document, view, rules):
+    """Point 6. It covers everything outside fenced code blocks: front matter,
+    prose, inline code, inline HTML, shortcodes and link targets. The content
+    of a fenced code block is exempt, because point 4 requires it to be
+    byte-identical to the source, whatever the source says."""
     problems = []
-    in_fence = False
+    fence = 0                   # length of the open fence, 0 when outside one
     for number, line in enumerate(document.split("\n"), 1):
-        if re.match(r"^ *`{3,}", line):
-            in_fence = not in_fence
+        if fence:
+            if re.match(r"^ *`{%d,}\s*$" % fence, line):
+                fence = 0
+            continue
+        opened = re.match(r"^ *(`{3,})[A-Za-z0-9_+-]*\s*$", line)
+        if opened:
+            fence = len(opened.group(1))
         for label, pattern in FORBIDDEN:
             if re.search(pattern(rules), line, re.I):
-                problems.append("%s on line %d (%s): %s" % (
-                    label, number, "inside a code block" if in_fence else "in prose or markup",
-                    line.strip()[:90]))
+                problems.append("%s on line %d: %s" % (label, number, line.strip()[:90]))
     for src in view.image_sources():
         if media.VARIANT_RE.search(src):
             problems.append("image source is a resized variant: %s" % src)

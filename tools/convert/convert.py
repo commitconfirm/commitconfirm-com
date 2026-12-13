@@ -120,6 +120,8 @@ class Site:
         self.external_http = []        # (post slug, url)
         self.hotlinked_used = set()
         self.gists_used = set()
+        self.github_rewritten = []     # (post slug, new url)
+        self.github_unchanged = []     # (post slug, url): repository not known under the new owner
 
     def original_of(self, rel):
         if rel not in self.inventory:
@@ -191,6 +193,16 @@ class Site:
             if slug in self.post_slugs:
                 return "/%s/" % slug + ("#" + parts.fragment if parts.fragment else "")
             raise ConversionError("link into the old site that is neither a migrating post nor an upload: %s" % href)
+        if host in ("github.com", "www.github.com") and self.rules.github_old_owner:
+            segments = parts.path.split("/")
+            if len(segments) > 1 and segments[1].lower() == self.rules.github_old_owner.lower():
+                known = {repo.lower() for repo in self.rules.github_repos}
+                if len(segments) > 2 and segments[2].lower() in known:
+                    segments[1] = self.rules.github_new_owner
+                    href = urlunsplit(("https", "github.com", "/".join(segments), parts.query, parts.fragment))
+                    self.github_rewritten.append((self.slug, href))
+                    return href
+                self.github_unchanged.append((self.slug, href))
         if parts.scheme == "http":
             self.external_http.append((self.slug, href))     # left as is; never probed here
         elif parts.scheme not in ("https", "mailto"):
@@ -395,6 +407,8 @@ def convert(export, out, rules=DEFAULT, overrides=None, supplements=None,
         "tracking_links_decoded": site.tracking_decoded,
         "external_http_links": [{"post": slug, "url": url} for slug, url in site.external_http],
         "external_http_hosts": hosts,
+        "github_links_rewritten": [{"post": slug, "url": url} for slug, url in site.github_rewritten],
+        "github_links_unchanged": [{"post": slug, "url": url} for slug, url in site.github_unchanged],
         "tag_table_rows": len(rows),
         "new_tags": sorted({r["new_tag"] for r in rows if r["new_tag"]} |
                            {t for ts in post_tags.values() for t in ts}),
@@ -436,6 +450,10 @@ def main(argv=None):
     print("tracking links decoded:   %d" % report["tracking_links_decoded"])
     print("external http:// links:   %d on %d hosts (left as is, not probed)" % (
         len(report["external_http_links"]), len(report["external_http_hosts"])))
+    print("old-account GitHub links: %d rewritten, %d left unchanged" % (
+        len(report["github_links_rewritten"]), len(report["github_links_unchanged"])))
+    for entry in report["github_links_unchanged"]:
+        print("  unchanged: %s (%s)" % (entry["url"], entry["post"]))
     print("tag table rows:           %d (%d new tags)" % (report["tag_table_rows"], len(report["new_tags"])))
     if m["missing_overrides"]:
         print("LEFT OUT, awaiting an edited replacement:")

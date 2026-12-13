@@ -29,6 +29,12 @@ class Rules:
     # Gist id -> {"owner", "file", "mode": "inline"|"link", "lang"}.
     gists: dict = field(default_factory=dict)
 
+    # GitHub account rename: links to old_owner/<repo> point at new_owner/<repo>
+    # for the repositories checked to exist there. Others are left and listed.
+    github_old_owner: str = ""
+    github_new_owner: str = ""
+    github_repos: frozenset = frozenset()
+
     # Tags (rules of the content-model decision).
     kind_categories: frozenset = frozenset()   # describe the kind of post: dropped
     tag_folds: dict = field(default_factory=dict)        # duplicate slug -> surviving slug
@@ -75,6 +81,10 @@ DEFAULT = Rules(
             "mode": "link", "lang": "",
         },
     },
+    github_old_owner="consentfactory",
+    github_new_owner="commitconfirm",
+    # Each checked with `gh api repos/commitconfirm/<repo>` on 2026-12-13.
+    github_repos=frozenset({"consentFactory", "knowledgebase", "pyribbon", "scripts", "ztpgenerator"}),
     kind_categories=frozenset({
         "quick-thoughts", "quickie", "miscellaneous", "what-i-learned", "skills",
     }),

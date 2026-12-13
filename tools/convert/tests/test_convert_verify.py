@@ -206,6 +206,20 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(self.failures(self.verify(), 3),
                          ["links: source 6, converted 5", "list items: source 2, converted 1"])
 
+    def test_point_3_counts_a_rewritten_github_link_as_the_same_link(self):
+        root = os.path.join(self.tmp.name, "gh")
+        body = ('<a href="https://github.com/olduser/tool">https://github.com/olduser/tool</a> and '
+                '<a href="https://github.com/olduser/vanished">gone</a>')
+        export = fixtures.make_export(root, [fixtures.item("gh-post", "GH", body, [("category", "networking")])])
+        out = os.path.join(root, "out")
+        report = conv.convert(export, out, RULES, overrides=fixtures.make_overrides(root),
+                              supplements=os.path.join(export, "supplements"))
+        self.assertEqual([e["url"] for e in report["github_links_rewritten"]], ["https://github.com/newuser/tool"])
+        self.assertEqual([e["url"] for e in report["github_links_unchanged"]], ["https://github.com/olduser/vanished"])
+        results = ver.verify(export, out, RULES, supplements=os.path.join(export, "supplements"))
+        self.assertEqual(self.failures(results, 3), [])
+        self.assertEqual(results.points[3]["pass"], 4)
+
     def test_point_4_catches_changed_code_and_a_wrong_language(self):
         self.edit_post("$_ -gt 1 &&", "$_ -gt 1 &amp;&amp;")
         self.edit_post("```powershell", "```bash")
@@ -228,6 +242,39 @@ class EndToEnd(unittest.TestCase):
         for needle in ("old site host", "tracking-redirect host", "[caption", "lang:", "decode:true", "<script",
                        "<iframe", "style=", "mce_", "resized variant", "http:// asset URL"):
             self.assertTrue(any(needle in p for p in problems), needle)
+
+    BAD = 'https://www.old.example/x track.example [caption lang:ps decode:true <script <iframe style="x" mce_y'
+
+    def test_point_6_allows_forbidden_strings_inside_a_fenced_code_block(self):
+        # Point 4 wins there: the block must match the source, whatever it says.
+        self.edit_post("Get-Thing |", self.BAD + " Get-Thing |")
+        results = self.verify()
+        self.assertEqual(self.failures(results, 6), [])
+        self.assertEqual(len(self.failures(results, 4)), 1)      # and point 4 still guards the block
+
+    def test_point_6_exemption_ends_with_the_fence(self):
+        self.edit_post("- one\n", "- one\n\n````\n```\n" + self.BAD + "\n```\n````\n\n" + self.BAD + "\n\n")
+        import re
+        lines = {re.search(r" on line (\d+): ", p).group(1) for p in self.failures(self.verify(), 6)}
+        self.assertEqual(len(lines), 1)                          # only the line after the closing fence
+
+    def test_point_6_still_fails_outside_code_blocks(self):
+        cases = {
+            "prose": "See www.old.example for more.",
+            "inline code": "Run `fetch http://old.example/cert.pem` now.",
+            "inline HTML": '<span style="color: red;">alarm</span>',
+            "link target": "[here](https://www.old.example/second-post/)",
+            "image description": '![Shows "www.old.example/" removed](/wp-content/uploads/2020/01/plain.png)',
+            "shortcode": '{{< img src="/wp-content/uploads/2020/01/plain.png" alt="x" caption="from old.example" >}}',
+            "fence info line": "```lang:ps\nx\n```",
+        }
+        original = self.read("content", "posts", "main-post.md")
+        for where, text in cases.items():
+            fixtures.write(self.path("content", "posts", "main-post.md"), original.replace("Opening line", text))
+            self.assertEqual(len(self.failures(self.verify(), 6)), 1, where)
+        fixtures.write(self.path("content", "posts", "main-post.md"),
+                       original.replace('title: "Main', 'title: "old.example Main'))
+        self.assertEqual(len(self.failures(self.verify(), 6)), 1, "front matter")
 
     def test_point_7_catches_a_fragment_with_no_id(self):
         self.edit_post(" {#target}", "")

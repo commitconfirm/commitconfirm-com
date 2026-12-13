@@ -117,6 +117,8 @@ Files on the metadata list are copied with their metadata segments removed
 - **Links:** tracking-redirect links are decoded to their target; links to the
   old site's uploads and posts become root-relative; external `http://` links
   are left as they are and listed in the report. No host is contacted.
+  Links to the old GitHub account's repositories point at the new account, for
+  the repositories listed in `rules.py`; the link text is not changed.
 - **Tags:** the rules are in `tags.py`; the duplicate list and the hand-assigned
   tags are in `rules.py` and are a draft for the owner to review.
 
@@ -144,7 +146,7 @@ The converted Markdown relies on these, none of which this folder changes:
 | 3 | Counts of images, links, headings, list items, code blocks, blockquotes, captions | no |
 | 4 | Code blocks byte-identical to the decoded source; language `powershell` or none | no |
 | 5 | Every image and upload link resolves to a file with the export's checksum | partly |
-| 6 | No forbidden strings | no |
+| 6 | No forbidden strings outside fenced code blocks | no |
 | 7 | Every `#fragment` has a matching id | partly |
 | 8 | Hugo builds with no warnings; internal links resolve | yes |
 | 9 | Every old upload path exists in the built site | yes |
@@ -169,5 +171,7 @@ Notes on how points are read:
   theme redraws it), and counts each embed (iframe, gist, bare URL) as one link.
 - **Point 5** requires a file on the replace list to *differ* from the export's
   file, so an unedited original cannot pass.
-- **Point 6** is applied to the whole Markdown file, code blocks included, and
-  says for each hit whether it is inside a code block.
+- **Point 6** covers everything outside fenced code blocks: front matter,
+  prose, inline code, inline HTML, shortcodes and link targets. The content of
+  a fenced code block is exempt, because point 4 requires it to match the
+  source byte for byte (amendment to the fidelity decision).
