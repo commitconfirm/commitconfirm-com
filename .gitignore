@@ -1,4 +1,13 @@
-public/*
-!public/.gitkeep
+# Build output and tools downloaded by build.sh
+/public/
+/.build-tools/
+/resources/_gen/
+/.hugo_build.lock
+
+# Wrangler and npm
+/node_modules/
+/.wrangler/
+
 .obsidian/
+.DS_Store
 .DS_STORE

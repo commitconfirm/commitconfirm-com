@@ -1,0 +1,11 @@
+{
+  "name": "commitconfirm-com",
+  "private": true,
+  "description": "Pins the Wrangler version that Cloudflare Workers Builds uses to deploy the site. The site itself is built by build.sh.",
+  "scripts": {
+    "build": "./build.sh"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  }
+}

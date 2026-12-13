@@ -237,7 +237,7 @@ set protocols dot1x authenticator interface dot1x-testing server-fail use-cache
 ## How does it work? Successful Machine-to-User Authentication
 
 Ok, so we've got this hack on the switch side of things to leverage the 60 second timer on the Windows side of things and quickly fail dot1x over to MAB. But how does it actually work?
-{{< img src="attachments/howDoesItActuallyWork.gif" alt="" >}}... I'm no **[Veritasium](attachments/https://www.youtube.com/@veritasium)**, but here's the breakdown of how this whole thing works. Prepare your eyes for this eye chart.
+{{< img src="attachments/howDoesItActuallyWork.gif" alt="" >}}... I'm no **[Veritasium](https://www.youtube.com/@veritasium)**, but here's the breakdown of how this whole thing works. Prepare your eyes for this eye chart.
  
 0. We assume machine authentication has succeeded (see above) and/or machine network connectivity is functioning normally.
 1. A new user to the machine logs into Windows device and begins user authentication processes.
@@ -349,8 +349,8 @@ Event 15508 - NDIS Auth State: Authorized
 > The event IDs, to the best of my knowledge and searching, are not found in a single location from Microsoft. Working with Perplexity to search for these event IDs, they appear to be in various discontiguous locations.
 > 
 > For example: 
-> - **15506** can be found [here](attachments/https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc736026(v=ws.10))
-> - **15500** can be found [here](attachments/https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc727808(v=ws.10))
+> - **15506** can be found [here](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc736026(v=ws.10))
+> - **15500** can be found [here](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc727808(v=ws.10))
 > 
 > It's a hot mess:
 >
