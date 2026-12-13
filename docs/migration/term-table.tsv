@@ -1,0 +1,154 @@
+taxonomy	slug	tag
+category	audiocodes	audiocodes
+category	automation	automation
+category	chromebooks	
+category	cisco	cisco
+category	crostini	crostini
+category	exchange	exchange
+category	gigamon	gigamon
+category	google	google
+category	iis	iis
+category	juniper	juniper
+category	linux	linux
+category	lync-skype-for-business	skype-for-business
+category	microsoft	microsoft
+category	miscellaneous	
+category	networking	networking
+category	palo-alto	palo-alto
+category	powershell	powershell
+category	python	python
+category	quick-thoughts	
+category	quickie	
+category	server-2012-r2	server-2012-r2
+category	skills	
+category	system-center-configuration-manager	sccm
+category	troubleshooting	troubleshooting
+category	uncategorized	
+category	virtualization	virtualization
+category	voip	voip
+category	what-i-learned	
+category	windows	windows
+category	windows-server	windows-server
+category	wireshark	wireshark
+tag	api	
+tag	application-deployment	
+tag	arr	
+tag	arrays	
+tag	asa	
+tag	audiocodes	audiocodes
+tag	back-references	
+tag	boot-image	
+tag	branchcache	
+tag	certificates	certificates
+tag	channelizing	
+tag	chromebooks	
+tag	cisco	cisco
+tag	configmgr	sccm
+tag	configuration	
+tag	crostini	crostini
+tag	debian	
+tag	dpm	
+tag	drivers	
+tag	education	
+tag	error	error
+tag	errors	error
+tag	ex2200	
+tag	ex4650	
+tag	exchange	exchange
+tag	exchange-2013	exchange-2013
+tag	exchange-2016	
+tag	failure	
+tag	fan-replacement	
+tag	filler	
+tag	firmware	
+tag	fuse	
+tag	g-suite	g-suite
+tag	gigamon	gigamon
+tag	globalprotect	
+tag	google	google
+tag	gpo	
+tag	group-policy	
+tag	hash-tables	
+tag	host-header-site-collection	
+tag	iis	iis
+tag	iis-arr	
+tag	imaging	
+tag	interface	
+tag	interface-range	
+tag	intune	
+tag	ip-phone-manager	
+tag	ip-phone-manager-express	
+tag	juniper	juniper
+tag	junos	junos
+tag	kvm	
+tag	learning	
+tag	linux	linux
+tag	lync	skype-for-business
+tag	mcsa	
+tag	mediant	
+tag	mediant-1000	
+tag	microsoft	microsoft
+tag	microsoft-store	
+tag	misc	
+tag	missing-features	
+tag	multiprocessing	
+tag	netmiko	
+tag	networking	networking
+tag	noctua	
+tag	office-365	
+tag	one-way-audio	
+tag	package-deployment	
+tag	palo-alto	palo-alto
+tag	peer-caching	
+tag	pki	
+tag	poe	
+tag	ports	
+tag	powershell	powershell
+tag	pyribbon	
+tag	python	python
+tag	queuing	
+tag	quickie	
+tag	rest-api	
+tag	reverse-proxy	
+tag	ribbon	
+tag	routing	
+tag	sccm	sccm
+tag	scripting	
+tag	server-2012-r2	server-2012-r2
+tag	sharepoint	
+tag	sharepoint-2010	
+tag	sharepoint-2013	
+tag	sip-trunk	
+tag	site-map	
+tag	skills-2	
+tag	skype-for-business	skype-for-business
+tag	smtp	
+tag	smtp-relay	
+tag	sonus	
+tag	spanning-tree	
+tag	split-tunnel	
+tag	superpeers	
+tag	switching	
+tag	sysprep	
+tag	system-center	
+tag	system-center-2012-r2	
+tag	threading	
+tag	troubleshooting	troubleshooting
+tag	ttp	
+tag	ubuntu	ubuntu
+tag	unified-messaging	
+tag	url-rewrite	
+tag	ux	
+tag	virt-host-validate	
+tag	virtual-chassis	
+tag	virtualbox	
+tag	virtualization	virtualization
+tag	vlan	
+tag	vlans	
+tag	vpn	
+tag	windows	windows
+tag	windows-10-s	
+tag	wireshark	wireshark
+tag	wsus	wsus
+tag	ya-dummy	
+tag	ztp	
