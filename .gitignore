@@ -11,3 +11,6 @@
 .obsidian/
 .DS_Store
 .DS_STORE
+
+# Python
+__pycache__/
