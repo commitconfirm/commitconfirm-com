@@ -1,8 +1,10 @@
 # Response headers for every static asset response. The policy and the reasons
 # for each value are in docs/hosting.md, under "Response headers".
 #
-# HSTS is deliberately absent: it is a zone setting, so that it also covers the
-# www redirect and the http-to-https redirect, which this file cannot reach.
+# HSTS: the long-lived value is a zone setting, so that it also covers the www
+# redirect and the http-to-https redirect, which this file cannot reach. The
+# five-minute line below is the one-week ramp (started 2026-12-13); remove it
+# when the zone setting goes to one year with includeSubDomains.
 #
 # scripts/check-html-policy.py fails the build when a page would break the
 # Content-Security-Policy below. Change the two together.
@@ -14,6 +16,7 @@
   X-Frame-Options: DENY
   Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), browsing-topics=()
   Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=300
 
 # Preview addresses on workers.dev must never be indexed.
 https://:version.:subdomain.workers.dev/*
