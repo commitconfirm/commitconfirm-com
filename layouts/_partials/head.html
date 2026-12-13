@@ -11,9 +11,8 @@
     <link rel="icon" type="image/png" href="/favicon.ico">
     {{ with .Site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }}" href="{{ .Permalink }}">{{ end }}
     {{ with .Site.Home.OutputFormats.Get "json" }}<link rel="alternate" type="application/feed+json" title="{{ $.Site.Title }}" href="{{ .Permalink }}">{{ end }}
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Bricolage+Grotesque">
-    {{ $styles := resources.Get "css/styles.css" | minify }}
-    <style>{{ $styles.Content | safeCSS }}</style>
+    {{ $styles := slice (resources.Get "css/styles.css") (resources.Get "css/syntax.css") | resources.Concat "css/site.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $styles.RelPermalink }}">
   
     {{ if .IsHome -}}
   <script type="application/ld+json">

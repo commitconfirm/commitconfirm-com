@@ -1,3 +1,14 @@
+/* The text font, served from this site. Source and licence are in
+   static/fonts/bricolage-grotesque/. One face, weight 400, as it was when
+   Google Fonts served it: browsers draw bold text from it. */
+@font-face {
+    font-family: "Bricolage Grotesque";
+    font-style: normal;
+    font-weight: 400;
+    font-stretch: 100%;
+    src: url("/fonts/bricolage-grotesque/BricolageGrotesque-Regular.woff2") format("woff2");
+}
+
 *, :after, :before {
     box-sizing: border-box;
     padding: 0;
@@ -266,4 +277,44 @@ font-size: 1.25em;  /* 125% of base, e.g., 20px */
 
 h6 {
 font-size: 1em;     /* 100% of base, e.g., 16px */
+}
+
+/* Header: these were style attributes in the template. */
+.header-title,
+.header-menu,
+.hr-list.header-rule {
+    padding: 0;
+    margin: 0;
+}
+
+/* The img shortcode: these were style attributes in the template. */
+.figure-center {
+    text-align: center;
+}
+
+.figure-caption {
+    font-size: .80em;
+    font-style: italic;
+}
+
+/* The widths the img shortcode accepts. Keep in step with
+   layouts/_shortcodes/img.html. */
+.img-width-10 { width: 10%; }
+.img-width-20 { width: 20%; }
+.img-width-25 { width: 25%; }
+.img-width-30 { width: 30%; }
+.img-width-40 { width: 40%; }
+.img-width-50 { width: 50%; }
+.img-width-60 { width: 60%; }
+.img-width-70 { width: 70%; }
+.img-width-75 { width: 75%; }
+.img-width-80 { width: 80%; }
+.img-width-90 { width: 90%; }
+.img-width-100 { width: 100%; }
+
+/* Code blocks: the tab width Hugo used to write on each block. The colours
+   are in syntax.css. */
+.chroma {
+    -moz-tab-size: 4;
+    tab-size: 4;
 }

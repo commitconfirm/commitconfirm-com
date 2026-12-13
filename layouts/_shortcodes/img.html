@@ -1,6 +1,12 @@
-<figure style="text-align: center;">
-    <img src="{{ .Get "src" }}" alt="{{ .Get "alt" }}" style="width:{{ .Get "width" | default "100%" }};" />
+{{- /* The width must be one of the .img-width-* classes in assets/css/styles.css. */ -}}
+{{- $widths := slice 10 20 25 30 40 50 60 70 75 80 90 100 -}}
+{{- $width := .Get "width" | default "100%" | strings.TrimSuffix "%" -}}
+{{- if not (in $widths (int $width)) -}}
+  {{- errorf "img shortcode: width %q is not one of %v (percent): %s" (.Get "width") $widths .Position -}}
+{{- end -}}
+<figure class="figure-center">
+    <img src="{{ .Get "src" }}" alt="{{ .Get "alt" }}" class="img-width-{{ $width }}" />
     {{ with .Get "caption" }}
-      <figcaption><span style="font-size: .80em;font-style: italic;">{{ . }}</span></figcaption>
+      <figcaption><span class="figure-caption">{{ . }}</span></figcaption>
     {{ end }}
 </figure>
