@@ -161,3 +161,46 @@ def make_overrides(root):
     write(os.path.join(overrides, "2020/01/edit.png"), png(500, 300, b"redacted"))
     write(os.path.join(overrides, "2020/01/edit-300x200.png"), png(300, 200, b"redacted"))
     return overrides
+
+
+# ---------------------------------------------------------------- comments
+# Invented people and addresses only (example.org, TEST-NET ranges).
+
+def comment(cid, author, text, parent=0, approved="1", kind="comment", user=0, akismet="false",
+            date="2020-02-03 10:00:00", gmt="2020-02-03 17:00:00",
+            email="visitor@mail.example.org", url="http://visitor-site.example.net/me", ip="203.0.113.77"):
+    """One <wp:comment>, with every private field filled in so a leak shows."""
+    meta = "" if akismet is None else (
+        "<wp:commentmeta><wp:meta_key>akismet_result</wp:meta_key><wp:meta_value>%s</wp:meta_value>"
+        "</wp:commentmeta>" % akismet)
+    meta += ("<wp:commentmeta><wp:meta_key>akismet_history</wp:meta_key>"
+             "<wp:meta_value>a:1:{s:4:\"user\";s:9:\"secretmod\";}</wp:meta_value></wp:commentmeta>")
+    return """<wp:comment><wp:comment_id>%d</wp:comment_id>
+<wp:comment_author><![CDATA[%s]]></wp:comment_author>
+<wp:comment_author_email>%s</wp:comment_author_email>
+<wp:comment_author_url>%s</wp:comment_author_url>
+<wp:comment_author_IP>%s</wp:comment_author_IP>
+<wp:comment_date>%s</wp:comment_date><wp:comment_date_gmt>%s</wp:comment_date_gmt>
+<wp:comment_content><![CDATA[%s]]></wp:comment_content>
+<wp:comment_approved>%s</wp:comment_approved><wp:comment_type>%s</wp:comment_type>
+<wp:comment_parent>%d</wp:comment_parent><wp:comment_user_id>%d</wp:comment_user_id>%s</wp:comment>""" % (
+        cid, author, email, url, ip, date, gmt, text, approved, kind, parent, user, meta)
+
+
+def commented_item(slug, comments, status="publish", post_type="post"):
+    return """<item><title>%s</title><wp:post_name>%s</wp:post_name>
+<wp:status>%s</wp:status><wp:post_type>%s</wp:post_type>%s</item>""" % (
+        slug, slug, status, post_type, "".join(comments))
+
+
+def comments_wxr(items):
+    """An export whose only author is user 1."""
+    return """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"
+ xmlns:wp="http://wordpress.org/export/1.2/"><channel><title>Old</title>
+<wp:author><wp:author_id>1</wp:author_id><wp:author_login>owner</wp:author_login>
+<wp:author_email>owner@mail.example.org</wp:author_email></wp:author>%s</channel></rss>""" % "".join(items)
+
+
+def migrated_post(slug, migrated=True):
+    return '---\ntitle: "%s"\nurl: "/%s/"\n%s---\nBody.\n' % (slug, slug, "migrated: true\n" if migrated else "")

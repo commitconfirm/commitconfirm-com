@@ -62,3 +62,6 @@ jobs:
 
       - name: Check internal links
         run: ./scripts/check-links.sh
+
+      - name: Test the conversion scripts and the comments data file
+        run: python3 -m unittest discover -s tools/convert/tests

@@ -1,0 +1,19 @@
+{{- /*
+  The comments a migrated post had on the old blog: a closed, read-only list.
+
+  The data is data/legacy_comments.json, written by tools/convert/comments.py
+  and keyed by post slug. Each comment holds only id, parent, name, date,
+  text and an author flag. The text is plain text and is escaped here; it is
+  never passed through safeHTML or markdownify. A post without comments
+  draws nothing.
+*/ -}}
+{{- if .Params.migrated -}}
+{{- $slug := strings.Trim (.Params.url | default "") "/" -}}
+{{- with index (hugo.Data.legacy_comments | default dict) $slug }}
+<section class="legacy-comments" aria-labelledby="legacy-comments-title">
+  <h3 id="legacy-comments-title">Comments</h3>
+  <p class="legacy-comments-note">{{ len . }} {{ if eq (len .) 1 }}comment{{ else }}comments{{ end }} from the original post on consentfactory.com.</p>
+  {{ partial "legacy-comment-thread.html" (dict "comments" . "parent" 0) }}
+</section>
+{{- end -}}
+{{- end -}}

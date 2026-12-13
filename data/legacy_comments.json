@@ -1,0 +1,816 @@
+{
+  "audiocodes-m1k-one-way-outbound-audio-sbc": [
+    {
+      "id": 68236,
+      "parent": 0,
+      "name": "Carmine",
+      "date": "2025-02-02T12:50:22-07:00",
+      "text": "E’ possibile avere il tuo firmware",
+      "author": false
+    }
+  ],
+  "channelizing-ex-4650-1gbps-interfaces": [
+    {
+      "id": 19147,
+      "parent": 0,
+      "name": "Marco",
+      "date": "2020-11-10T16:48:38-07:00",
+      "text": "Thank you, save the day!",
+      "author": false
+    },
+    {
+      "id": 66136,
+      "parent": 0,
+      "name": "Mr",
+      "date": "2024-12-18T07:30:28-07:00",
+      "text": "Perfect write up, I am a PM refreshing customer LAN with Juniper sw's and ap's. My engineers came across these challenges while refreshing core/dist at multiple manufacturing plants. It was fun, when you come across a challenge and find a solution with support of documentation. Documentation has been good from Juniper side.\n\nEasy to work with once you have put in the efforts the first time !\n\nModels we deployed : EX4400-24x ( core ) , EX4650-48Y ( dist ) and EX4100-24/48P at access layer with AP45/45e/63/63e for AP's.",
+      "author": false
+    },
+    {
+      "id": 95342,
+      "parent": 0,
+      "name": "Edward",
+      "date": "2026-06-03T08:05:53-06:00",
+      "text": "Thank you for taking the time to write this up.  Got us all sorted out with our new EX4650s.\nYou always seem to have great content and great insight.  Looking forward to the new site.\nThank you again!",
+      "author": false
+    }
+  ],
+  "how-to-find-the-microsoft-store-gpo-in-server-2012-and-2012-r2": [
+    {
+      "id": 1335,
+      "parent": 0,
+      "name": "Rhiannon",
+      "date": "2017-10-13T14:03:29+00:00",
+      "text": "Thanks for the info.  I was trying to figure out why it was missing from the PolicyDefinitions folder (and Group Policy in General).  Great work, Dr Brule!",
+      "author": false
+    },
+    {
+      "id": 1341,
+      "parent": 1335,
+      "name": "jimmy",
+      "date": "2017-10-14T13:45:23+00:00",
+      "text": "Glad I could help!\n\nAlso, be sure to update the templates with the latest version of WIndows that you're deploying, otherwise not all the GP settings will be there, and Microsoft changes them every now and then.",
+      "author": true
+    }
+  ],
+  "install-wireshark-3-0-2-on-ubuntu-desktop-18-04-redux": [
+    {
+      "id": 4389,
+      "parent": 0,
+      "name": "gatopeich",
+      "date": "2019-07-26T04:16:40-06:00",
+      "text": "To build the packages I had to add the following to debian/rules:\n\noverride_dh_shlibdeps:\n\tdh_shlibdeps --dpkg-shlibdeps-params=--ignore-missing-info\n\nBTW to retry without a full rebuild (>10 minutes), try adding \"-nc\" to dpkg-buildpackage command.",
+      "author": false
+    },
+    {
+      "id": 6291,
+      "parent": 0,
+      "name": "jhdore",
+      "date": "2019-09-19T04:11:56-06:00",
+      "text": "I built WS 3.0.4 using these instructions, and the only gotcha is that during the process of installing the dependencies, libonig4 was not present, but libonig5 worked.",
+      "author": false
+    },
+    {
+      "id": 11086,
+      "parent": 6291,
+      "name": "jimmy",
+      "date": "2020-01-01T12:28:01-07:00",
+      "text": "Interesting! Thanks for the 411. 3.0.4 must have changed something.",
+      "author": true
+    },
+    {
+      "id": 16300,
+      "parent": 0,
+      "name": "Mark",
+      "date": "2020-06-29T11:55:00-06:00",
+      "text": "I followed the build instructions, and had no errors.  The only issue was a newer source version was available: 3.2.4.  It took about +- 10 minutes to compile, but I did not get the two splash screens when completed.\n\nWireshark would not capture any packets if run from the menu, but runs fine from the CLI.",
+      "author": false
+    },
+    {
+      "id": 19176,
+      "parent": 0,
+      "name": "bildmacher",
+      "date": "2020-11-27T15:10:36-07:00",
+      "text": "successfully build WS 3.0.14! on linux mint 19.3; one build conflict with libsnmp-dev (5.7.3+dfsg-1.8ubuntu3.6),\ni removed that lib and all went fine, Installation too. THANKS !!",
+      "author": false
+    },
+    {
+      "id": 19179,
+      "parent": 0,
+      "name": "Bidmacher",
+      "date": "2020-11-30T11:10:19-07:00",
+      "text": "successfully build WS 3.2.8, 3.3.1, 3.4.0 on linux mint 19.3.\nI forgot to tell you, it might be useful to add the ppa wireshark-dev/stable ,\nsudo add-apt-repository ppa:wireshark-dev/stable\nsudo apt-get update\n\ngood luck !",
+      "author": false
+    },
+    {
+      "id": 19180,
+      "parent": 19179,
+      "name": "jimmy",
+      "date": "2020-11-30T13:23:42-07:00",
+      "text": "Oh sweet! When I put these posts together, the PPA was inactive for quite some time and only offered 2.x. Looks like someone in Wireshark reactivated it, which is better than compiling from source!\n\nThanks for sharing that!",
+      "author": true
+    },
+    {
+      "id": 19353,
+      "parent": 19180,
+      "name": "BILDMACHER",
+      "date": "2020-12-30T08:26:20-07:00",
+      "text": "Hey Jimmy, there is one good reason to build your own version from source, in my case i need Version 3.0.14 , because this is the last one in which you can use the IP-Adresses under \"Resolved Adresses\" (Statistics) with simple \"Copy and Paste\" to build your own hosts-file or to make a batch-file for firewall rules, or something like that.\nit might be also useful to hold these packages in your installation of linux.\nThe only possibility is to make a preferences file in \"/etc/apt/preferences.d\"  i.e. \"wireshark.pref\" (the ending is important) it must contain the following lines to really hold these packages (for upgrades and dist-upgrades) :\n\n//CODE//\n\nPackage: libwireshark-dev\nPin: version 3.0.14*\nPin-Priority: 1000\n\nPackage: libwiretap-dev\nPin: version 3.0.14*\nPin-Priority: 1000\n\nPackage: libwsutil-dev\nPin: version 3.0.14*\nPin-Priority: 1000\n\nPackage: tshark\nPin: version 3.0.14*\nPin-Priority: 1000\n\nPackage: wireshark\nPin: version 3.0.14*\nPin-Priority: 1000\n\nPackage: wireshark-common\nPin: version 3.0.14*\nPin-Priority: 1000\n\nPackage: wireshark-qt\nPin: version 3.0.14*\nPin-Priority: 1000\n\nPackage: libwireshark-data\nPin: version 3.0.14*\nPin-Priority: 1000\n\nPackage: libwsutil10\nPin: version 3.0.14*\nPin-Priority: 1000\n\nPackage: libwsutil-dev\nPin: version 3.0.14*\nPin-Priority: 1000\n\nPackage: wireshark-doc\nPin: version 3.0.14*\nPin-Priority: 1000\n\nPackage: libwiretap9\nPin: version 3.0.14*\nPin-Priority: 1000\n\nPackage: libwiretap-dev\nPin: version 3.0.14*\nPin-Priority: 1000\n\nPackage: libwscodecs2\nPin: version 3.0.14*\nPin-Priority: 1000\n\nPackage: libwireshark12\nPin: version 3.0.14*\nPin-Priority: 1000\n\nPackage: wireshark-dbg\nPin: version 3.0.14*\nPin-Priority: 1000\n\nPackage: wireshark-dev\nPin: version 3.0.14*\nPin-Priority: 1000\n\n//CODE-END//\n\n(for your convenience)\n;-))\nhappy new year !",
+      "author": false
+    }
+  ],
+  "installing-3rd-party-certificates-for-web-interfaces-on-gigamon": [
+    {
+      "id": 57925,
+      "parent": 0,
+      "name": "turbo",
+      "date": "2024-08-27T06:01:59-06:00",
+      "text": "Don't know if you've had the pleasure of following their post-installation guide for the Fabric Manager.\nJust as annoying and poorly worded.",
+      "author": false
+    }
+  ],
+  "juniper-ex3400-how-to-recover-from-poe-firmware-upgrade-failure": [
+    {
+      "id": 11910,
+      "parent": 0,
+      "name": "Reza",
+      "date": "2020-03-25T18:11:14-06:00",
+      "text": "Great article. Thank you for taking the time to describe everything in detail.",
+      "author": false
+    },
+    {
+      "id": 12753,
+      "parent": 0,
+      "name": "Matt",
+      "date": "2020-05-06T11:13:27-06:00",
+      "text": "hey jimmy! Thanks for this article, i was quite happy to see someone else with the same problem and that actually wrote a detailed post about it!\n\ni'm having the same issue. 3 of 6 vc members are stuck in a DEVICE FAIL state. I'm running 18.2R3-S3.11.   When i try to \"request system firmware upgrade poe fpc-slot 1 file /usr/libdata/poe_latest.s19\"   there is just no \"file\" option i can add after the fpc-slot. it just doesn't exist. I try with a normal account and root and i can't add that parameter.\n\n show chassis firmware detail\nFPC 0\n   PoE firmware            Unknown\n   Boot Firmware\n      U-Boot               U-Boot 2016.01-rc1 (Sep 01 2016 - 16:00:13 -0700)  1.3.0\n   Boot Firmware\n      loader                       FreeBSD/armv6 U-Boot loader 1.2\nFPC 1\n   PoE firmware            Unknown\n   Boot Firmware\n      U-Boot               U-Boot 2016.01-rc1 (Sep 01 2016 - 16:00:13 -0700)  1.3.0\n   Boot Firmware\n      loader                       FreeBSD/armv6 U-Boot loader 1.2\nFPC 2\n   PoE firmware            Unknown\n   Boot Firmware\n      U-Boot               U-Boot 2016.01-rc1 (Sep 01 2016 - 16:00:13 -0700)  1.3.0\n   Boot Firmware\n      loader                       FreeBSD/armv6 U-Boot loader 1.2\nFPC 3\n   PoE firmware            2.1.1.19.3\n   Boot Firmware\n      U-Boot               U-Boot 2016.01-rc1 (Sep 01 2016 - 16:00:13 -0700)  1.3.0\n   Boot Firmware\n      loader                       FreeBSD/armv6 U-Boot loader 1.2\nFPC 4\n   PoE firmware            2.1.1.19.3\n   Boot Firmware\n      U-Boot               U-Boot 2016.01-rc1 (Sep 01 2016 - 16:00:13 -0700)  1.3.0\n   Boot Firmware\n      loader                       FreeBSD/armv6 U-Boot loader 1.2\nFPC 5\n   PoE firmware            2.1.1.19.3\n   Boot Firmware\n      U-Boot               U-Boot 2016.01-rc1 (Sep 01 2016 - 16:00:13 -0700)  1.3.0\n   Boot Firmware\n      loader                       FreeBSD/armv6 U-Boot loader 1.2\n\nshow poe controller\nController  Maximum   Power         Guard    Management   Status        Lldp\nindex       power     consumption   band                                Priority\n   0        740W      0.00W           0W                  DEVICE FAIL   Disabled\n   1        740W      0.00W           0W                  DEVICE FAIL   Disabled\n   2        740W      0.00W           0W                  DEVICE FAIL   Disabled\n   3        740W      5.40W           0W     Class        AT_MODE       Disabled\n   4        740W      8.60W           0W     Class        AT_MODE       Disabled\n   5        740W      58.20W          0W     Class        AT_MODE       Disabled\n\nThe missing \"file\" parameter really puzzled me. I'm wondering where to go from there before RMA.\n\nThanks",
+      "author": false
+    },
+    {
+      "id": 12754,
+      "parent": 12753,
+      "name": "jimmy",
+      "date": "2020-05-06T11:21:11-06:00",
+      "text": "Have you tried just copy and pasting the command? This is one of those commands that won't autocomplete and are 'hidden', if you will.\n\nTry copying and pasting or just typing it out.",
+      "author": true
+    },
+    {
+      "id": 12755,
+      "parent": 12754,
+      "name": "Matt",
+      "date": "2020-05-06T11:27:29-06:00",
+      "text": "lol you are right. it's upgrading atm. going to see in a couple of minutes!",
+      "author": false
+    },
+    {
+      "id": 12756,
+      "parent": 12755,
+      "name": "jimmy",
+      "date": "2020-05-06T13:46:48-06:00",
+      "text": "Curious how it went.",
+      "author": true
+    },
+    {
+      "id": 19145,
+      "parent": 0,
+      "name": "Varun",
+      "date": "2020-11-05T12:21:29-07:00",
+      "text": "Awesome writeup! I had to perform all methods, multiple times on a single EX2300 until finally it came up properly :D",
+      "author": false
+    },
+    {
+      "id": 19967,
+      "parent": 0,
+      "name": "Joseph",
+      "date": "2021-03-18T21:05:18-06:00",
+      "text": "This article saved us the night before a store refresh, thanks!",
+      "author": false
+    },
+    {
+      "id": 19980,
+      "parent": 19967,
+      "name": "jimmy",
+      "date": "2021-03-20T09:31:32-06:00",
+      "text": "Glad to have helped. This is one of those esoteric issues that can throw you for a loop. Hopefully Juniper fixes this (and storage issues) on newer access/edge switch models.",
+      "author": true
+    },
+    {
+      "id": 21583,
+      "parent": 0,
+      "name": "Sadan",
+      "date": "2021-08-14T17:29:49-06:00",
+      "text": "Good job Jimmy,......and Thank you  for you info.....",
+      "author": false
+    },
+    {
+      "id": 21591,
+      "parent": 0,
+      "name": "Hristos",
+      "date": "2021-08-16T07:56:47-06:00",
+      "text": "Hello,\nthanks for the help.\nI have a device stucking at stage \"POE_SW_ERASE\" for hours.\nEven afer a zeroise it does not like to delete ...what ever it deletes.\n\nany ideas?\nthanks\nHristos",
+      "author": false
+    },
+    {
+      "id": 21592,
+      "parent": 21591,
+      "name": "jimmy",
+      "date": "2021-08-16T09:10:41-06:00",
+      "text": "I would zeroize the device again and then wait for the zeroize to process and reboot, then run:\n\n> request system firmware upgrade poe fpc-slot  file /usr/libdata/poe_latest.s19\n\nIf that doesn't solve the issue, then I would say you probably need to RMA the switch.",
+      "author": true
+    },
+    {
+      "id": 21593,
+      "parent": 21583,
+      "name": "jimmy",
+      "date": "2021-08-16T09:10:56-06:00",
+      "text": "You're welcome!",
+      "author": true
+    },
+    {
+      "id": 22030,
+      "parent": 0,
+      "name": "Marshall",
+      "date": "2021-09-09T10:22:02-06:00",
+      "text": "I have a EX-2200-C that is having a similar issue, however it won't accept the upgrade command, as in it won't even let me type characters after \"file\". Any last ditch ideas I can try? I've zeroized it already.\n\nroot@switch> ...stem firmware upgrade poe fpc-slot 0 file\n                                                                                                         ^\nsyntax error\n\nroot@switch> show poe controller\nController  Maximum   Power         Guard    Management   Status        Lldp\nindex       power     consumption   band                                Priority\n   0        100.00W   0.00W           0W                  DEVICE FAIL   Disabled\n\nroot@switch> show chassis firmware detail\nFPC 0\n   Boot SYSPLD             20\n   PoE firmware            Unknown\n   PFE-0                   3\n   Boot Firmware\n      uboot                U-Boot 1.1.6 (Apr  4 2013 - 10:33:10)   1.0.0\n      loader               FreeBSD/arm U-Boot loader 1.1\n\n{master:0}",
+      "author": false
+    },
+    {
+      "id": 22031,
+      "parent": 22030,
+      "name": "Marshall",
+      "date": "2021-09-09T10:23:41-06:00",
+      "text": "root@switch> ...stem firmware upgrade poe fpc-slot 0\nUnable to initiate firmware upgrade.",
+      "author": false
+    },
+    {
+      "id": 22033,
+      "parent": 22031,
+      "name": "Marshall",
+      "date": "2021-09-09T11:33:17-06:00",
+      "text": "root> show log messages\nSep  9 10:00:02 switch newsyslog[2262]: logfile turned over due to size>128K\nSep  9 10:00:04  switch chassism[1231]: PoE: Write to PoE controller failed\nSep  9 10:00:04  switch chassism[1231]: PoE: poe_restore_factory_defaults failed\n\nEverything I can see points to a dead POE controller, but oddly it's still providing PoE power, the chassis just can't see it.",
+      "author": false
+    },
+    {
+      "id": 22064,
+      "parent": 22030,
+      "name": "jimmy",
+      "date": "2021-09-10T10:53:54-06:00",
+      "text": "What version of Junos are you running?\n\nI've done this procedure on a EX2200-C, and I know it works, so I'm wondering if there's a software version issue.",
+      "author": true
+    },
+    {
+      "id": 22072,
+      "parent": 22064,
+      "name": "Marshall",
+      "date": "2021-09-10T21:11:34-06:00",
+      "text": "I'm on 12.3R12.4. Think it's worth rolling back and trying the upgrade from an older version? Any idea on which one you would recommend?",
+      "author": false
+    },
+    {
+      "id": 26145,
+      "parent": 0,
+      "name": "withanHdammit",
+      "date": "2022-01-18T14:28:16-07:00",
+      "text": "EX3400 v20.2R3.9 and I have the same issue.  I'll try your fixes, thanks for the blog post!",
+      "author": false
+    },
+    {
+      "id": 32868,
+      "parent": 0,
+      "name": "chaos",
+      "date": "2022-11-15T20:42:47-07:00",
+      "text": "hey Jimmy, awesome write up! I've done a few upgrades and have some switches that just hang at 0% and 95%. Do you think doing a hard reboot and following one of the methods above is the best next step or do you have other ideas?\n\nThanks!",
+      "author": false
+    },
+    {
+      "id": 38082,
+      "parent": 0,
+      "name": "Cas",
+      "date": "2023-06-22T14:09:16-06:00",
+      "text": "Great post.\n\nI now have a switch ( standalone ) that just won't progress after SW_DOWNLOAD(95%) when I do  request system firmware upgrade poe fpc-slot 0 file /usr/libdata/poe_latest.s19.\n\nI gave it hours.  Then I cold booted it.  show poe controller showed nothing\nran the upgrade , stalled at 95%...  now leaving it overnight.\n\nto be continued.\nrunning 22.2R1.9  on a EX3400-48P",
+      "author": false
+    },
+    {
+      "id": 38087,
+      "parent": 38082,
+      "name": "Cas",
+      "date": "2023-06-23T00:08:26-06:00",
+      "text": "8 hour later.\n\nshow poe controller\nController  Maximum   Power         Guard    Management   Status        Lldp\nindex       power     consumption   band                                Priority\n   0**      1440W     0.00W           0W                  SW_DOWNLOAD(95%) Disabled\n  **New PoE software upgrade available.\n Use 'request system firmware upgrade poe fpc-slot '\n This procedure will take around 10 minutes (recommended to be performed during maintenance)\n\nnot sure what to do now.",
+      "author": false
+    },
+    {
+      "id": 64870,
+      "parent": 0,
+      "name": "Why",
+      "date": "2024-12-04T14:51:25-07:00",
+      "text": "Note the 4300-48P, 4400-48P and 4400-48MP didn't come with any better PoE controller.  These things fail if you look at the the wrong way.",
+      "author": false
+    }
+  ],
+  "kirk-byers-python-for-network-engineers-videos": [
+    {
+      "id": 92095,
+      "parent": 0,
+      "name": "Venkatesh",
+      "date": "2026-01-27T10:31:09-07:00",
+      "text": "Unable to play videos",
+      "author": false
+    }
+  ],
+  "microsoft-ignite-2017": [
+    {
+      "id": 2567,
+      "parent": 0,
+      "name": "Andy",
+      "date": "2018-11-04T05:30:55-07:00",
+      "text": "Hi Jimmy! I came across your blog post while investigating 'Classic IT vs Modern IT' for my own purposes, and just curious to know your thoughts on the topic a year on? Are you still as sceptical, or have advancements over the past year given you any confidence that an SCCM/Intune co-management scenario could be (or become) a good fit for some organisations?",
+      "author": false
+    },
+    {
+      "id": 2568,
+      "parent": 2567,
+      "name": "jimmy",
+      "date": "2018-11-04T07:12:01-07:00",
+      "text": "I'd say I'm less skeptical about it since they came out with a way to deploy Win32 applications via InTune. More on that here (however, the tool is still somewhat fresh, and if the recent 1809 update debacle how shown us anything, it's that you want features to mature a bit):\n\ntechcommunity.microsoft.com/t5/Enterprise-Mobility-Security/Sneak-peek-Public-preview-of-Win32-application-deployment-using/ba-p/264460\n\nI mean, bottom line, Intune is likely the future of Windows desktop engineering, at least it looks that way to me. Microsoft even announced a sort of desktop as a service:\n\nredmondmag.com/articles/2018/09/18/microsoft-managed-desktop-service.aspx\n\nThis is Microsoft getting into the desktop engineering game, so in my mind they are going to invest even more into Intune, and/or they think Intune is good enough to start using it to manage desktops. If that's the case, I think it solidifies the case for Intune as being the future. SCCM will likely just be a tool to interface with Intune in the future, or it will be a legacy system that is still 'supported', but hardly optimal.\n\nTruth be told, over the last six months I've gotten out of the desktop engineering game a bit. I'm not actively involved in application deployment packaging anymore with my org, and I just manage creating reference images for desktop deployments (which is automated, largely now). I've pivoted now back into the route/switch networking world, so I'm not keeping up on these changes (largely because we have a stable system now, and Microsoft has even backed off of only supporting Windows 10 versions for no longer than 18 months).\n\nThat doesn't mean I don't keep an eye on it (I do, a little), but I still believe Chromebooks and G Suite are the better desktop management model, but that's another conversation. :-)",
+      "author": true
+    },
+    {
+      "id": 2577,
+      "parent": 2568,
+      "name": "Andy",
+      "date": "2018-11-09T02:43:54-07:00",
+      "text": "Thanks Jimmy. Aligns to my thinking on the Microsoft front, particularly after what I saw coming out of Ignite. Kind of becoming  a forgone conclusion, just a question of maturity. Will be interesting to see how things pan out in the SCCM space - I expect at some stage development will stop, and it will just become a vehicle for transition to cloud management for orgs left behind the curve.\n\nI have zero experience in the world of Chromebooks and G Suite so will have to take your word for it! ;-)\n\nAll the best.",
+      "author": false
+    }
+  ],
+  "modding-ex2200-poe-switch-with-quieter-fans": [
+    {
+      "id": 18985,
+      "parent": 0,
+      "name": "Greg",
+      "date": "2020-08-15T19:38:25-06:00",
+      "text": "I HIGHLY recommend replacing the flash in that switch sooner than later. I have a few dozen EX2200 PoE switches in production and have had SEVERAL fail completely after power loss due to both partitions being corrupt on the flash. Even blowing them away and reflashing doesn’t always work.",
+      "author": false
+    },
+    {
+      "id": 19003,
+      "parent": 18985,
+      "name": "jimmy",
+      "date": "2020-08-17T09:11:44-06:00",
+      "text": "Good call! Here's the documentation if anyone needs it:\n\nwww.juniper.net/documentation/en_US/junos/topics/task/installation/poe-controller-software-upgrading.html",
+      "author": true
+    },
+    {
+      "id": 19223,
+      "parent": 0,
+      "name": "Trip",
+      "date": "2020-12-08T14:30:21-07:00",
+      "text": "Hi Jimmy,\n\nThank you for your write-up!\n\nI just did a fan swap on an EX2200-48P-4G, which has 3 fans total, just like your 24-port model. I used three Sunon MagLev FLX, model KDE1204PKVX (Amazon Link: www.amazon.com/Sunon-40x40x20mm-pin-fan-KDE1204PKVX/dp/B006ODM76C). They have what I consider to be the best balance of CFM to noise (10.8 CFM, 27.5dB), so a bit higher flow than the Noctuas and still reasonably quiet.\n\nMy question/issue: for the CPU fan, which color wires (from fan to black molex connector) did you connect with scotch-locks? I did black to black, red to red and yellow (Sunon fan) to blue (molex connector). I'm now getting a \"FPC 0 Fan 3 not spinning\" error, even though the fan very much is spinning. Could my wire mapping be incorrect? Or perhaps it's a mismatch of RPM capability? The Sunon maxes out at 8,200 RPM; the previous Delta maxed at 9,500.\n\nI appreciate any insight you can think of. Thank you! - Trip",
+      "author": false
+    },
+    {
+      "id": 19224,
+      "parent": 19223,
+      "name": "Trip",
+      "date": "2020-12-08T14:31:53-07:00",
+      "text": "EDIT: Sorry, I meant *PSU* Fan, not CPU fan. Thanks again for any feedback you can lend!",
+      "author": false
+    },
+    {
+      "id": 19225,
+      "parent": 19224,
+      "name": "jimmy",
+      "date": "2020-12-08T15:07:56-07:00",
+      "text": "> My question/issue: for the CPU fan, which color wires (from fan to black molex connector) did you connect with scotch-locks? I did black to black, red to red and yellow (Sunon fan) to blue (molex connector).\n\nI used the Scotchlok's that came with the Noctua set.\n\n> I did black to black, red to red and yellow (Sunon fan) to blue (molex connector). I’m now getting a “FPC 0 Fan 3 not spinning” error, even though the fan very much is spinning. Could my wire mapping be incorrect? Or perhaps it’s a mismatch of RPM capability? The Sunon maxes out at 8,200 RPM; the previous Delta maxed at 9,500.\n\nI had the same problem when I connected the initially used Noctua PWM fan (link in the post) which didn't recognize the fan speed at all and gave me the same warning. It wasn't until I purchased the FLX fan and put that in that I was getting the appropriate readings. Perhaps the fan you have is a PWM fan, or maybe something is wrong with it?",
+      "author": true
+    },
+    {
+      "id": 19228,
+      "parent": 19225,
+      "name": "Trip",
+      "date": "2020-12-08T18:27:01-07:00",
+      "text": "Thanks for such a quick reply, Jimmy.\n\nI think I discovered the issue. The original PSU fan is a Delta FFB0412VHN-BF00 (data sheet here: www.delta-fan.com/Download/Spec/FFB0412VHN-BF00.pdf), which uses the yellow wire for locked rotor detection, *not* for speed sensing -- understandable, given the implications if the single intake fan were to seize. Since our fans were of the speed-sensing type, that probably explains the error in phase detection/response detected by the switch.\n\nOne could get away with using a speed-sensing FLX 3pin fan by grounding the yellow wire, per Travis Illig's post (www.paraesthesia.com/archive/2019/11/21/rotor-lock-fan-ground-yellow-wire/), but ultimately I may leave this in an office, so I'm going to play it safe and grab a fan with LR detection. I'll post an update once I get it installed and tested!",
+      "author": false
+    },
+    {
+      "id": 19235,
+      "parent": 0,
+      "name": "Trip",
+      "date": "2020-12-09T06:34:19-07:00",
+      "text": "Thanks for the reply Jimmy.\n\nSo I dug a little deeper and discovered what I believe to be the issue: the original PSU fan, a Delta FFB0412VHN-BF00, uses the third wire (blue) for locked rotor detection, *not* speed-sensing, as is the case with the FLX fans we chose (Noctua and Sunon). That was the source of the \"not spinning\" errors.\n\nA work-around for speed-sending FLX fans is leaving the third wire disconnected and ground each end (yellow from the fans, blue from the molex plug), but that would of course cripple actual failure discovery. Perhaps OK for home/lab use, but I plan on putting this back into a low-stress production role, so I ordered a proper replacement fan with LR detection, an NMB Technologies 1608VL-04W-B59-B00, which has the best balance of airflow, static pressure and noise that I could find (10.2 CFM, -31.4dB and about 5 Pa static pressure @10CFM), plenty of air movement but still WAY quieter, even at -31dB (like rustling leaves). I will install later this week and report back with my findings!\n\nThanks again for your suggestions, Trip",
+      "author": false
+    },
+    {
+      "id": 19236,
+      "parent": 19235,
+      "name": "jimmy",
+      "date": "2020-12-09T09:00:28-07:00",
+      "text": "My one feedback to this is that I'm not seeing your issues with the Noctua FLX fan with all three cables connected.\n\nAlso, looking at the PSU fan specs:\nwww.delta-fan.com/Download/Spec/FFB0412VHN-F00.pdf\n\nIt looks like its sending a speed signal.\n\nEither way, good luck!",
+      "author": true
+    },
+    {
+      "id": 19237,
+      "parent": 19236,
+      "name": "Trip",
+      "date": "2020-12-09T09:19:58-07:00",
+      "text": "Indeed, you may be correct. Either way, I hope to confirm by end of the week, and will report back.",
+      "author": false
+    },
+    {
+      "id": 19498,
+      "parent": 0,
+      "name": "Thomas",
+      "date": "2021-01-27T10:27:15-07:00",
+      "text": "Hi Jimmy,\n\nI'm going through this same process right now and was wondering if you tested the noise levels without replacing the power supply fan? I'm not quite comfortable replacing power supply equipment, but my main goal is to lower the ambient noise my 2200 is making right now. Does replacing just the two exhaust fans make a noticeable different in noise levels?",
+      "author": false
+    },
+    {
+      "id": 19586,
+      "parent": 19498,
+      "name": "jimmy",
+      "date": "2021-02-03T19:26:33-07:00",
+      "text": "Yes, that's what I did initially was just replace the back fans, and the sound level was totally fine. However, I wanted to see what the difference would be with replacing the PS fan, and glad I did.",
+      "author": true
+    },
+    {
+      "id": 19633,
+      "parent": 0,
+      "name": "Nicholas",
+      "date": "2021-02-07T16:35:32-07:00",
+      "text": "I've recently purchased a EX2200-48P-4G switch and I'm looking to replace the fans as well, what fan model did you wind up purchasing for the PSU fan? I'm looking at Sunon Maglevs since they have similar CFM spec and maybe operate 2dB higher, but they're slightly cheaper, but I wanted to do a Noctua fan for the PSU since I can't find any reference of a Sunon fan having lock detection besides ones that are in China and would take months to get here.",
+      "author": false
+    },
+    {
+      "id": 20012,
+      "parent": 0,
+      "name": "Romeo",
+      "date": "2021-03-28T22:02:19-06:00",
+      "text": "How did you raise the PSU section to access the PSU fan?",
+      "author": false
+    },
+    {
+      "id": 20013,
+      "parent": 0,
+      "name": "Romeo",
+      "date": "2021-03-28T22:04:17-06:00",
+      "text": "Got it. Extra screws ;)",
+      "author": false
+    },
+    {
+      "id": 20014,
+      "parent": 0,
+      "name": "Romeo",
+      "date": "2021-03-29T05:42:47-06:00",
+      "text": "I did the fan swap on my EX2200-4p.\n\n3 x Noctua NF-A4x20 FLX fans installed to replace the factory ones.\n\nAfter about 3 hours of operation these are my environment outputs. Looking fine from what I can see.\n\nClass Item                           Status     Measurement\nPower FPC 0 Power Supply 0           OK\nTemp  FPC 0 CPU                      OK         30 degrees C / 86 degrees F\n      FPC 0 Exhaust Area             OK         37 degrees C / 98 degrees F\n      FPC 0 EX-PFE1                  OK         30 degrees C / 86 degrees F\n      FPC 0 Local Intake             OK         20 degrees C / 68 degrees F\n      FPC 0 Remote Intake            OK         22 degrees C / 71 degrees F\n      FPC 0 GEPHY1                   OK         30 degrees C / 86 degrees F\n      FPC 0 GEPHY2                   OK         30 degrees C / 86 degrees F\n      FPC 0 GEPHY3                   OK         35 degrees C / 95 degrees F\n      FPC 0 GEPHY4                   OK         25 degrees C / 77 degrees F\n      FPC 0 GEPHY5                   OK         20 degrees C / 68 degrees F\n      FPC 0 GEPHY6                   OK         20 degrees C / 68 degrees F\nFans  FPC 0 Fan 1                    OK         Spinning at normal speed\n      FPC 0 Fan 2                    OK         Spinning at normal speed\n      FPC 0 PSU Fan                  OK         Spinning at normal speed\n\nThanks for this post. It has rendered my way to noisy switch useful again. Hopefully It'll see many months (years?) of hassle-free operation in my garage.",
+      "author": false
+    },
+    {
+      "id": 21118,
+      "parent": 18985,
+      "name": "Trevor",
+      "date": "2021-07-07T07:56:19-06:00",
+      "text": "Thanks for writing this up, it helped me out.",
+      "author": false
+    },
+    {
+      "id": 24809,
+      "parent": 0,
+      "name": "gary",
+      "date": "2021-11-29T21:36:36-07:00",
+      "text": "i have a EX2200-24p that I have lost poe on.  im guessing it is a power supply issue...any idea where I can get a good schematic for the switch ?",
+      "author": false
+    },
+    {
+      "id": 26657,
+      "parent": 0,
+      "name": "Criggie",
+      "date": "2022-02-13T14:50:14-07:00",
+      "text": "Nice work - I have a pair of 4300 switches that sound  like Death's Benchgrinder.\n\nDownside there is that the fans are in a plug-in module, and they use a blowing fan and a driven fan to measure airspeed.   Long term plan is to design and 3D print something that takes a 40mm noctua fan, and fakes up the airspeed reply to the host.\n\nA lot of this stuff is coming to End Of Support, which is nothing to do with End of Usefulness.  So there will be more of them available over time at affordable prices.",
+      "author": false
+    },
+    {
+      "id": 42806,
+      "parent": 0,
+      "name": "Chura",
+      "date": "2024-03-06T09:30:54-07:00",
+      "text": "Those Noctuas, will make the switch silent or still audible ?\nI disconnected all fans now :)",
+      "author": false
+    },
+    {
+      "id": 42807,
+      "parent": 19223,
+      "name": "Chura",
+      "date": "2024-03-06T09:34:38-07:00",
+      "text": "Those Maglev, Audible from few meter ?\nI'm using EX in my home, want it as quiet as possible.\nFor now I've disconnected all fans.",
+      "author": false
+    }
+  ],
+  "python-threading-queuing-netmiko": [
+    {
+      "id": 12424,
+      "parent": 0,
+      "name": "tagadouche",
+      "date": "2020-04-10T17:44:10-06:00",
+      "text": "thank you. would you know if deviceconnector will automatically connect to any kind of host whether its’s ssh or telnet?",
+      "author": false
+    },
+    {
+      "id": 12529,
+      "parent": 0,
+      "name": "Gio",
+      "date": "2020-04-18T23:16:39-06:00",
+      "text": "Thanks for a great work and documentation.\nSome of the challenge is the printing of result are being printed randomly.\nNot much of issue - for small list of devices, but hard to keep up with longer a longer list.",
+      "author": false
+    },
+    {
+      "id": 12538,
+      "parent": 12529,
+      "name": "jimmy",
+      "date": "2020-04-19T08:03:14-06:00",
+      "text": "@Gio Yeah, the seemingly random timing of results being printed out is because the script, in it's current configuration, is printing output as soon as the device completes the task and disconnects. It can get a little wild with the output, and there are a few issues with it that need some addressing (e.g., for Juniper EX VC stacks, especially large ones, I use send_command_timing and have delay_factor set to 8).\n\nThat said, I didn't need structured output, but if you do the printing of output can certainly be customized to your needs (you could send output to a file, with the output structured with TextFSM to a dictionary that's later (or concurrently) sent to a CSV file).",
+      "author": true
+    },
+    {
+      "id": 12539,
+      "parent": 12424,
+      "name": "jimmy",
+      "date": "2020-04-19T08:05:17-06:00",
+      "text": "No, you have to specify this in the 'device_type' property, and it needs to be specific.\n\nI didn't find this documented all that well with Netmiko, so I put together a list of the device types here:\n\ngithub.com/commitconfirm/knowledgebase/blob/master/scripting/python/netmiko_device_types.md",
+      "author": true
+    },
+    {
+      "id": 12961,
+      "parent": 0,
+      "name": "Other",
+      "date": "2020-05-12T13:55:34-06:00",
+      "text": "Hi there Jimmy,\n\nThis script is looking like exactly what I need - although maybe slightly more complicated than what I can handle right now ;) I'm pretty new @ Python and one thing I can't quite grasp is the modules part. So I have Netmiko installed and working just fine, but want to make this next step to connect to multiple devices safely in one script such as you've created.\n\nNow if I look at your import section:\nfrom pprint import pprint\nimport signal,os\nfrom queue import Queue\nimport threading\n\nIf I use 'pip3 list' I see I have none of these modules installed. However if I do a 'pip3 search pprint' for example it does not list it. All it does is list pprintpp - so how do I get these modules? Same goes for 'signal', 'os', 'queue' and 'threading' (if these even are modules which I'm starting to doubt more and more).\n\nHope you can clear this up for me. Thanks for sharing your script and knowledge.\n\nKind regards,",
+      "author": false
+    },
+    {
+      "id": 12968,
+      "parent": 12961,
+      "name": "jimmy",
+      "date": "2020-05-13T08:16:26-06:00",
+      "text": "To be honest, you'll only need to install one of those modules (IIRC): pprint. Edit: *this script was intended to run in a Linux environment*. If you're running on Windows, this will need to be reconfigured.\n\nWhat I typically do is I create a Python virtual environment, which is basically an instance or container of Python that only contains the modules I need. The idea is that I don't want my system's Python installation to have all these modules installed but instead keep them in compartments so that I can mess with different versions. For example, Netmiko 3.0 does some things differently than 2.6 (or something to that effect), so I created different virtual environments for that.\n\nHere's a good write-up on that:\nrealpython.com/python-virtual-environments-a-primer/\n\nSo basically I do the following:\n\npython3 -m venv ~/.venv/networkscripting_1_0 # This creates the venv\n\nThen I activate it:\n\nsource ~/.venv/networkscripting_1_0\n\nThen, to get to your question, *to install these modules*, I run the following:\n\npython3 -m pip install pprint\n\nOr, you can always just install them all (~~it doesn't hurt if they're already there~~ lies. Python will bark at you. Try anyways if you don't know.):\n\npython3 -m pip install pprint queue threading\n\nTo be honest, I don't always know what are native modules and what's not in Python. So to be safe, I just try to install them all.\n\nAlso, I cheat when I'm install Netmiko and just install napalm because it usually catches everything, and sometimes I use Napalm:\n\npython3 -m pip install napalm\n\nHopefully that helps.",
+      "author": true
+    },
+    {
+      "id": 18344,
+      "parent": 0,
+      "name": "DooMed",
+      "date": "2020-07-23T16:07:13-06:00",
+      "text": "Hi, awesome work.\n\nI have a question, Is it possible to save output of different devices to separate .txt files?\n\nFor example, I have 3 different routers added to the ips txt file:\n10.10.10.1\n10.10.10.2\n10.10.10.3\n\nWhat i do is to connect to each device (which is perfectly done by your code)\nissue the command \"show ip int brief\" in each one (which is also perfectly done)\n\nbut print the results of those 3 devices command into 3 separate .txt files (taking the IP as the name of each file generated)\n\nResult:\n\"show ip int brief\" output from ips in separate files:\n\n10.10.10.1.txt\n10.10.10.2.txt\n10.10.10.3.txt\n\nRegards...",
+      "author": false
+    },
+    {
+      "id": 18597,
+      "parent": 0,
+      "name": "DooMed",
+      "date": "2020-07-27T08:17:45-06:00",
+      "text": "maybe it could help someone, I manage to do that with this in the print zone:\n\nwith print_lock:\n            print(\"{}: Printing output...\".format(i))\n            open('your_root_txt_folder -' + ip + '.txt', 'w').write(str(output))\n\nThis writes all the threads outputs to separated .txt files adding the IP (or DNS) as the name of the file. Tried with 30 devices at the same time, obtained the \"show tech\" which is a big file, from all the 30 devices without issues.",
+      "author": false
+    },
+    {
+      "id": 18906,
+      "parent": 18597,
+      "name": "jimmy",
+      "date": "2020-07-30T07:22:24-06:00",
+      "text": "Great job. Looks like you figured it out.\n\nThat's what I have done in the past with this script.",
+      "author": true
+    },
+    {
+      "id": 18950,
+      "parent": 0,
+      "name": "hett",
+      "date": "2020-08-10T13:20:49-06:00",
+      "text": "with print_lock:\n            print(\"{}: Printing output for {}...\".format(i,ip))\n            outF = open(\"{}.txt\".format(ip), \"w\")\n            outF.writelines(output)\n            outF.close()",
+      "author": false
+    },
+    {
+      "id": 19132,
+      "parent": 12538,
+      "name": "Gio",
+      "date": "2020-09-04T00:43:37-06:00",
+      "text": "I just thought i can go back here and share another way to do it. i had a project that requires about 40K devices..and been happy with results since.\n\nwith concurrent.futures.ThreadPoolExecutor() as executor:\n    executor.map(deviceconnector, list(ip_addrs))\n\nThis substantially shrink the code, dont have to worry about the queue ...what length of queue.. as they are being created and being tear down on the fly. Additionally you can remove -  print lock, loop, enclosing the queue joining the queue.\n\nAs to the logging.. i have created a function... and place to the bottom of try and all  the Exception Clauses .. i can build csv to html for proper reporting ( panda for data frames and quick analysis.. how many is successful, error with SSH, Authentication issue, timed-out... yeah i meant base from those exception clause )\n\ndef save_report(ip, errcode, status, connect_button):\n    with open(my_report, 'a+') as getreport:\n        csv_writer = csv.writer(getreport)\n        csv_writer.writerows([(ip, errcode, status)])",
+      "author": false
+    },
+    {
+      "id": 19133,
+      "parent": 19132,
+      "name": "jimmy",
+      "date": "2020-09-04T06:49:31-06:00",
+      "text": "I like it! Code reduction is nice. Thanks for coming back and sharing this. Definitely going to play with this and maybe rewrite this in a new post. Admittedly, I've learned a bit more since I first wrote this, so this definitely could be improved.\n\nWhile the queue stuff and loops could be removed with the ThreadPoolExecutor/map method, the console printing is optional and is there to give a status if you're running it from the console (as I was then).",
+      "author": true
+    },
+    {
+      "id": 19146,
+      "parent": 12539,
+      "name": "Collin",
+      "date": "2020-11-07T16:05:23-07:00",
+      "text": "FYI- ktbyers.github.io/netmiko/docs/netmiko/index.html#header-submodules",
+      "author": false
+    },
+    {
+      "id": 25571,
+      "parent": 0,
+      "name": "michael",
+      "date": "2021-12-26T03:25:39-07:00",
+      "text": "Hi :  I new to python and was wondering is there a simple scipt.\nThat use tkinter in conjuction with netmiko .\nSo put in IP Address.\nThen logs onto Router , then do sh ip int brief",
+      "author": false
+    },
+    {
+      "id": 34046,
+      "parent": 0,
+      "name": "Tony",
+      "date": "2023-01-12T07:56:47-07:00",
+      "text": "Many thanks for the code and explanation, it helped me big time",
+      "author": false
+    }
+  ],
+  "quickie-importing-certificate-into-juniper-devices": [
+    {
+      "id": 31981,
+      "parent": 0,
+      "name": "lchan",
+      "date": "2022-10-05T10:40:27-06:00",
+      "text": "I am getting the following error\" error: rest-api: Failed to open certificate file\nerror: configuration check-out failed: daemon file propagation failed\" when I tried to test this on vMX 20.4R3. I don't see the cert when I do \"show security pki local-certificate\", am I missing something?",
+      "author": false
+    },
+    {
+      "id": 33159,
+      "parent": 31981,
+      "name": "whiletrue90",
+      "date": "2022-12-01T06:01:45-07:00",
+      "text": "Same problem here. I think we're surely missing steps.",
+      "author": false
+    }
+  ],
+  "quickie-kvm-host-validation-fuse-failure-virt-host-validate": [
+    {
+      "id": 11938,
+      "parent": 0,
+      "name": "Mykel",
+      "date": "2020-04-02T08:22:26-06:00",
+      "text": "Note that this does not appear to fix the problem in Fedora 31",
+      "author": false
+    },
+    {
+      "id": 12514,
+      "parent": 0,
+      "name": "SG",
+      "date": "2020-04-17T20:14:38-06:00",
+      "text": "Had to do a modprobe fuse and it passed - great site!!!",
+      "author": false
+    },
+    {
+      "id": 12542,
+      "parent": 0,
+      "name": "Anonym",
+      "date": "2020-04-19T11:31:14-06:00",
+      "text": "@SG: 'modprobe fuse' worked for me, thanks!",
+      "author": false
+    }
+  ],
+  "sccm-peer-cache-reversing-not-working": [
+    {
+      "id": 1948,
+      "parent": 0,
+      "name": "RiDER",
+      "date": "2018-05-25T06:58:58-06:00",
+      "text": "I'm having the same problem, how do you run that crude script?\n\nThank you in advance\nRiDER",
+      "author": false
+    },
+    {
+      "id": 1950,
+      "parent": 1948,
+      "name": "jimmy",
+      "date": "2018-05-25T07:12:14-06:00",
+      "text": "You need a few components (which I guess I didn't note, and I'll clarify a bit).\n\nFor one, you'll need to have the SCCM console installed on your machine to use to import the SCCM PowerShell cmdlets (line 5, currently).\n\nNext, you'll need the SQLServer PowerShell module. Assuming you're on PowerShell 5.1, you can get it by just running 'Install-Module SQLServer', then import it in with 'Import-SQLServer'.\n\nFinally, this assumes a single-server install (primary server and SQL on same box). If not, you'll need to adjust it accordingly.\n\nFinally, you'll need to enter your own site information and connection info (site code, servers, etc.).\n\nWhat I ended up doing was running this once, but in the end I needed to run it as a scheduled task, which my production one added tracking to determine when the peers were getting cleared out.\n\nHopefully you're migrating to 1802 soon, because that's the real fix, and 1802 is actually running pretty smooth for us.\n\nLet me know if you have further questions about it.",
+      "author": true
+    },
+    {
+      "id": 1963,
+      "parent": 1950,
+      "name": "RiDER",
+      "date": "2018-05-29T04:33:13-06:00",
+      "text": "1) SCCM console is installed on all my machines (Surface Pro 4s)\n2) The SQL bit - How and what do you mean?\n3) Yes, Single Server, Primary Server and SQL on the same box\n\nCan you provide some screenshots please?  I'm really confused and I'm struggling with my OSDs.  I build around 10-20 Surfaces a day and this peer cache is killing me.\n\nThank you in advance.\n\nRegards",
+      "author": false
+    },
+    {
+      "id": 1964,
+      "parent": 1950,
+      "name": "RiDER",
+      "date": "2018-05-29T04:33:47-06:00",
+      "text": "we just upgraded to 1710.  We will be upgrading to 1802 in about 3 months time.",
+      "author": false
+    },
+    {
+      "id": 1965,
+      "parent": 1963,
+      "name": "jimmy",
+      "date": "2018-05-29T07:11:53-06:00",
+      "text": "> 2) The SQL bit – How and what do you mean?\n\nMy script requires the SQLServer cmdlets. Here's some documentation on it:\n\n* Doc: docs.microsoft.com/en-us/sql/powershell/sql-server-powershell?view=sql-server-2017\n* How to Install: docs.microsoft.com/en-us/sql/powershell/download-sql-server-ps-module?view=sql-server-2017\n* Info on the Module: www.powershellgallery.com/packages/SqlServer/21.0.17199\n\n> Can you provide some screenshots please? I’m really confused and I’m struggling with my OSDs. I build around 10-20 Surfaces a day and this peer cache is killing me.\n\nI can't really do screenshots of my SCCM production environment right now, but if you want a quick fix, do this (*AT YOUR OWN RISK*; not liable if it breaks, which it shouldn't, but still, have to put that disclaimer in there):\n\n1. Open up SQL Management Studio and login with appropriate rights to edit the DB.\n2. Right-click on your SCCM DB (should be name \"CM_<SiteCode>\", and click 'New Query'.\n3. Then type in:\n    delete from SuperPeers\n    delete from SuperPeerContentMap\n4. Run query.\n\nThat will clear the the mappings and SuperPeer listings. My script is really just doing that SQL command above, and then creating an SCCM collection to track any machines that are SuperPeers.\n\nOn top of that, your should also replace your current Client Setting policy that relates to the peer caching feature (that disables it) with a completely newly configured policy and deployment. The idea here, from the Microsoft Premier tech, is to force the clients that are stuck being SuperPeers to get a new policy telling them that peer caching is no longer happening.\n\nGood luck!",
+      "author": true
+    },
+    {
+      "id": 1980,
+      "parent": 0,
+      "name": "paulie",
+      "date": "2018-06-04T18:53:25-06:00",
+      "text": "I have the same problem with SCCM 1802,\nOSD fail to install applications, when peers are offline and it gets content from the DP..\nIt looks like the application installs but SMSAPPINSTALL.exe doesn't know that the install was successful and needs to install the next application?\nRolling back Peer Caching has fixed it...\nthanks for your post",
+      "author": false
+    },
+    {
+      "id": 1981,
+      "parent": 1980,
+      "name": "jimmy",
+      "date": "2018-06-08T10:03:48-06:00",
+      "text": "Yeah, I'm bit hesitant to recommend peer cache now because of the issue of laptops becoming super peers. Like you said, and what I've experienced, when the laptops go offline, devices still try to get data from them instead of the distribution point.\n\nIt seems like you would need to create boundaries and/or boundary groups that don't include laptops for this to work correctly, at least in peer caching's current state.",
+      "author": true
+    },
+    {
+      "id": 2285,
+      "parent": 1980,
+      "name": "Tony",
+      "date": "2018-08-13T08:38:36-06:00",
+      "text": "How did you \"Roll back Peer Cache\"?",
+      "author": false
+    },
+    {
+      "id": 2308,
+      "parent": 2285,
+      "name": "jimmy",
+      "date": "2018-08-16T12:26:37-06:00",
+      "text": "You rollback peer cache by turning off the setting in the client settings; i.e., just reverse what you did to enable peer caching.\n\nGo to console > administration > client settings > then find the client settings policy that you enabled peer cache with. Within the policy, go to client cache settings > then make sure 'Enable Configuration Manager Client in full OS to share content' is set to off.",
+      "author": true
+    }
+  ],
+  "setting-up-a-separate-wsus-to-work-with-sccm-environment": [
+    {
+      "id": 1099,
+      "parent": 0,
+      "name": "Luis",
+      "date": "2017-08-24T19:39:55+00:00",
+      "text": "How is the process now that WSUS is a server role? I cannot seem to figure out how to install the administration console only so that SCCM can play with WSUS.",
+      "author": false
+    },
+    {
+      "id": 1181,
+      "parent": 1099,
+      "name": "jimmy",
+      "date": "2017-09-21T00:30:53+00:00",
+      "text": "Not sure I follow your question.",
+      "author": true
+    },
+    {
+      "id": 1687,
+      "parent": 0,
+      "name": "R",
+      "date": "2018-02-16T13:09:59-07:00",
+      "text": "Steve Brule teaching me SCCM. what a time to be alive.",
+      "author": false
+    },
+    {
+      "id": 1688,
+      "parent": 1687,
+      "name": "jimmy",
+      "date": "2018-02-16T13:27:18-07:00",
+      "text": "A lot like moonpie.",
+      "author": true
+    },
+    {
+      "id": 2139,
+      "parent": 0,
+      "name": "Dewey",
+      "date": "2018-07-19T09:57:18-06:00",
+      "text": "I'm having a heck of a time with my config but am under the impression SCCM feeds updates to WSUS. In my environment, the WSUS server isolated with only a few ports open and none to the internet. WSUS must receive updates from SCCM making the above picture particularly confusing. Apologies for the dated post.",
+      "author": false
+    },
+    {
+      "id": 2147,
+      "parent": 2139,
+      "name": "jimmy",
+      "date": "2018-07-22T10:25:02-06:00",
+      "text": "If I'm understanding you correctly, SCCM doesn't \"feed\" updates to WSUS, it controls it (which may be what you're talking about).\n\nIt's similar to the relationship between SCCM and Windows Deployment Services (WDS): WDS is just a server role that SCCM controls to offer PXE boot services. In the same way, SCCM controls WSUS to synchronize Windows Updates, download them, and offer them to clients. SCCM also uses it to build packages that are deployed to systems.\n\nAll this being said, I recently encountered an issue that confused me with WSUS and SCCM, and I still don't have an answer to this behavior: I found that even if software updates weren't deployed to collections, those updates are available to workstations/servers if the option to \"Check for Updates\" is clicked. I thought that SCCM would restrict software updates on WSUS to the collections they're deployed to, but this doesn't appear to the case.",
+      "author": true
+    },
+    {
+      "id": 19165,
+      "parent": 0,
+      "name": "Matteo",
+      "date": "2020-11-19T03:16:20-07:00",
+      "text": "Hello,\ni have sccm with wsus installed and works fine, i can push update to my client, and i have some automatic distribution too that works.\nThe only problem is : the update are downloaded from microsoft and not from my sccm/wsus\nthe wsus folder on my sccm/wsus is not used , because no download are there only conf file.. very tiny",
+      "author": false
+    }
+  ],
+  "sfb-cleanly-shutting-down-server": [
+    {
+      "id": 19216,
+      "parent": 0,
+      "name": "Alexandra",
+      "date": "2020-12-08T08:04:39-07:00",
+      "text": "you're such a champ for this explanation, I always wondered. Not that it solves my problem but always great to know!",
+      "author": false
+    }
+  ]
+}

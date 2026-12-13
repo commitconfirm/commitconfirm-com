@@ -336,3 +336,65 @@ font-size: 1em;     /* 100% of base, e.g., 16px */
     -moz-tab-size: 4;
     tab-size: 4;
 }
+
+/* Comments carried over from the old blog: a closed, read-only list under a
+   migrated post. Replies are nested lists; the indent stops growing after
+   the third level so deep threads still fit a narrow screen. */
+.legacy-comments {
+    max-width: 70ch;
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid #000;
+}
+
+.legacy-comments-note {
+    font-style: italic;
+}
+
+.comment-list {
+    list-style: none;
+    margin: 0;
+}
+
+.comment {
+    margin-top: 1.5rem;
+}
+
+.comment .comment-list {
+    margin-left: 0.25rem;
+    padding-left: 1rem;
+    border-left: 1px solid #9a9a9a;
+}
+
+.comment .comment .comment .comment-list {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+}
+
+.comment-meta {
+    margin: 0;
+}
+
+.comment-name {
+    font-weight: bold;
+}
+
+.comment-author-label {
+    border: 1px solid #000;
+    padding: 0 0.35rem;
+    font-size: 0.8rem;
+}
+
+.comment-date {
+    color: #595959;
+    margin-left: 0.5rem;
+}
+
+/* The text is plain text: its own line breaks and indentation are kept, and
+   long lines (commands, addresses) wrap instead of widening the page. */
+.comment-text p {
+    margin: 0.5rem 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
