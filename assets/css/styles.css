@@ -313,6 +313,22 @@ font-size: 1em;     /* 100% of base, e.g., 16px */
 .img-width-80 { width: 80%; }
 .img-width-90 { width: 90%; }
 .img-width-100 { width: 100%; }
+.img-width-300px { width: 300px; }   /* a thumbnail; max-width keeps it on the page */
+.img-width-auto { width: auto; }     /* the image's own size */
+
+/* Posts moved from the old blog: the two inline styles their text used,
+   and the note beside the date. */
+.text-red {
+    color: #ff0000;
+}
+
+.underline {
+    text-decoration: underline;
+}
+
+.origin-note {
+    font-style: italic;
+}
 
 /* Code blocks: the tab width Hugo used to write on each block. The colours
    are in syntax.css. */

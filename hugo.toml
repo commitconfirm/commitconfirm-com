@@ -40,6 +40,13 @@ theme = ["hugo-admonitions"]
     weight = "-100"
     [menu.main.params]
       newtab = true
+  [[menu.main]]
+    identifier = "Spotifort"
+    name = "Spotifort"
+    url = "https://spotifort.com/"
+    weight = -90
+    [menu.main.params]
+      newtab = true
 
 [markup]
   [markup.goldmark.renderer]

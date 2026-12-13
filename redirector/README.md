@@ -143,14 +143,15 @@ npm run generate:map -- --not-migrated wp-content/uploads/YYYY/MM/name.jpg
 ### The term table
 
 `terms` in the map sends each old category or tag to a tag on the new site.
-`null` means the term has no tag and redirects to `/posts/`. **Every term is
-`null` today**: the old-term to new-tag table is produced by the content
-conversion and is not final.
+`null` means the term has no tag and redirects to `/posts/`. The map carries
+the table produced by the content conversion: 24 of 31 categories and 31 of
+122 tags map to a tag. The table is `docs/migration/term-table.tsv`, and
+`docs/migration/tag-mapping.md` is the same mapping as a page to review.
 
-When that table exists, apply it without needing the inventory:
+When that table changes, apply it without needing the inventory:
 
 ```sh
-npm run generate:map -- --terms-only --term-table /path/to/term-table.tsv
+npm run generate:map -- --terms-only --term-table ../docs/migration/term-table.tsv
 ```
 
 The table is a TSV with this header; an empty `tag` means the term is dropped:

@@ -661,7 +661,8 @@ class Renderer:
         if not caption:
             raise ConversionError("caption with no text")
         src, alt, title, width = parts
-        return [("shortcode", [self.shortcode(src, alt, title, width, caption, linked)])]
+        # Without a width the shortcode stretches an image to the full column.
+        return [("shortcode", [self.shortcode(src, alt, title, width or "auto", caption, linked)])]
 
     def gist(self, node):
         gist_id = node.attrs.get("data-gist")
