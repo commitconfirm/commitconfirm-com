@@ -1,0 +1,23 @@
+// Wrangler configuration for the consentfactory.com redirect Worker.
+// Keys checked against the Cloudflare docs and wrangler's config schema on 2026-12-13.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "consentfactory-redirects",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+
+  // No <name>.<subdomain>.workers.dev production URL.
+  "workers_dev": false,
+
+  // Version URLs (<version>-<name>.<subdomain>.workers.dev). The key is still
+  // called preview_urls. Set explicitly: with workers_dev off it defaults to off.
+  "preview_urls": true,
+
+  // Worker Previews (`wrangler preview`, the default Preview command in Workers
+  // Builds). The block is required; it is empty because the Worker has no
+  // variables, secrets or bindings.
+  "previews": {}
+
+  // No "routes" on purpose. The two routes are attached by hand at cutover;
+  // see README.md.
+}
