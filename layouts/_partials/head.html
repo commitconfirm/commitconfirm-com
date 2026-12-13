@@ -2,19 +2,15 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="author" content="Liste - {{ .Site.BaseURL }}">
+    <meta name="author" content="{{ .Site.Params.author }}">
     <title>{{ if eq .IsHome true }}{{ .Site.Title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}</title>
     <meta name="description" content="{{ if ne .Description "" }}{{ .Description }}{{ else }}{{ .Site.Params.description }}{{ end }}">
-    {{ template "_internal/opengraph.html" . }}
-    {{ template "_internal/schema.html" . }}
-    {{ template "_internal/google_analytics.html" . }}
+    {{ partial "opengraph.html" . }}
+    {{ partial "schema.html" . }}
     <link rel="canonical" href="{{ .Permalink }}">
-    <link rel="icon" href="{{ .Site.BaseURL }}/assets/favicon.ico">
-    <link rel="dns-prefetch" href="https://www.google-analytics.com">
-    <link href="https://www.google-analytics.com" rel="preconnect" crossorigin>
-    <link rel="alternate" type="application/atom+xml" title="{{ .Site.Title }}" href="{{ .Site.BaseURL }}/atom.xml" />
-    <link rel="alternate" type="application/json" title="{{ .Site.Title }}" href="{{ .Site.BaseURL }}/feed.json" />
-    <link rel="shortcut icon" type="image/png" href="/favicon.ico">
+    <link rel="icon" type="image/png" href="/favicon.ico">
+    {{ with .Site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }}" href="{{ .Permalink }}">{{ end }}
+    {{ with .Site.Home.OutputFormats.Get "json" }}<link rel="alternate" type="application/feed+json" title="{{ $.Site.Title }}" href="{{ .Permalink }}">{{ end }}
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Bricolage+Grotesque">
     {{ $styles := resources.Get "css/styles.css" | minify }}
     <style>{{ $styles.Content | safeCSS }}</style>
@@ -32,7 +28,7 @@
   }
   </script>
   {{ else if .IsPage }}
-  {{ $author :=  or (.Params.author) (.Site.Author.name) }}
+  {{ $author :=  or (.Params.author) (.Site.Params.author) }}
   {{ $org_name :=  .Site.Title }}
   <script type="application/ld+json">
   {
@@ -43,7 +39,7 @@
       "headline": "{{ .Title | safeJS }}",
       "alternativeHeadline": "{{ .Params.lead }}",
       "description": "{{ if .Description }}{{ .Description | safeJS }}{{ else }}{{if .IsPage}}{{ .Summary  }}{{ end }}{{ end }}",
-      "inLanguage": {{ .Site.LanguageCode | default "en-us" }},
+      "inLanguage": {{ .Site.Language.Locale | default "en-us" }},
       "isFamilyFriendly": "true",
       "mainEntityOfPage": {
           "@type": "WebPage",

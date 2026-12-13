@@ -1,7 +1,7 @@
 # Build output and tools downloaded by build.sh
 /public/
 /.build-tools/
-/resources/_gen/
+/resources/
 /.hugo_build.lock
 
 # Wrangler and npm
@@ -10,4 +10,3 @@
 
 .obsidian/
 .DS_Store
-.DS_STORE
