@@ -393,6 +393,7 @@ class Renderer:
       site.link(href)        -> rewritten href
       site.image(src)        -> root-relative path of the original, or None if dropped
       site.gist(gist_id)     -> (mode, language, text or None, url, link text)
+      site.github_target(h)  -> new-account URL for an old-account repository link, or None
       site.rules             -> Rules
     """
 
@@ -478,6 +479,10 @@ class Renderer:
         text = finalize(self.inline(node.children, depth + 1), "heading")
         if not text:
             raise ConversionError("link with no text: %s" % href)
+        moved = self.site.github_target(href)
+        if moved and len(kids) == 1 and kids[0].tag is None and kids[0].text.strip(ALL_SPACE) == href.strip():
+            # The link shows its own URL: the label follows the new address.
+            text = escape_text(moved)
         return [Tok("raw", markdown_link(text, self.site.link(href), node.attrs.get("title", "")))]
 
     def image_parts(self, node):

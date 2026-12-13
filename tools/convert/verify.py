@@ -40,7 +40,7 @@ POINTS = {
     3: "Counts match the source (images, links, headings, list items, code blocks, blockquotes, captions)",
     4: "Code blocks are byte-identical to the decoded source; language is powershell or none",
     5: "Every image and upload link resolves to a file with the export's checksum",
-    6: "No forbidden strings outside fenced code blocks",
+    6: "No live reference to the old domain; no other forbidden string outside fenced code blocks",
     7: "Every #fragment link has a matching id",
     8: "Hugo builds with no warnings and internal links resolve",
     9: "Every old upload path exists in the built site",
@@ -182,6 +182,15 @@ def source_text(body, rules):
     body = re.sub(r"<iframe\b[^>]*?/embed/([A-Za-z0-9_-]+)[^>]*>.*?</iframe>",
                   lambda m: youtube_watch_url(m.group(1)), body, flags=re.S)
     body = re.sub(r"<script\b[^>]*>.*?</script>", "", body, flags=re.S)
+    if rules.github_old_owner and rules.github_repos:
+        # A link to the old GitHub account that shows its own URL as the link
+        # text is rewritten together with its text: an allowed difference.
+        own_url = re.compile(
+            r'''(<a\b[^>]*\bhref="(https?://(?:www\.)?github\.com/%s/((?:%s)(?:[/?#][^"]*)?))"[^>]*>)\s*\2\s*(</a>)''' % (
+                re.escape(rules.github_old_owner), "|".join(re.escape(r) for r in sorted(rules.github_repos))),
+            re.I)
+        body = own_url.sub(lambda m: "%shttps://github.com/%s/%s%s" % (
+            m.group(1), rules.github_new_owner, m.group(3), m.group(4)), body)
     extractor = TextExtractor()
     extractor.feed(wpautop(body))
     return extractor.text()
@@ -246,10 +255,21 @@ class MarkdownView:
         self.raw_images = re.findall(r'<img\b[^>]*\bsrc="([^"]*)"', text)
         self.links = [m.group(1).strip("<>") for m in re.finditer(r"(?<!!)\[[^\]]*\]\(%s\)" % self.DEST, text)]
         self.links += re.findall(r'<a\b[^>]*\bhref="([^"]*)"', text)
+        self.raw_urls = [m.group(1) for m in re.finditer(
+            r'''<[A-Za-z][^<>]*?\s(?:href|src|srcset|poster|action|cite|data|background)=["']([^"']*)["']''', text)]
+        self.md_links = [m.group(1).strip("<>") for m in re.finditer(r"(?<!!)\[[^\]]*\]\(%s\)" % self.DEST, text)]
         self.ids = set(re.findall(r"\{#([^}\s]+)\}\s*$", text, re.M)) | set(re.findall(r'\bid="([^"]+)"', text))
 
     def image_sources(self):
         return self.md_images + self.raw_images + [s["src"] for s in self.shortcodes if "src" in s]
+
+    def url_values(self):
+        """Every value the browser treats as a URL: link targets, image
+        sources, shortcode src and link, and URL attributes of inline HTML."""
+        urls = self.md_links + self.md_images + self.raw_urls
+        for shortcode in self.shortcodes:
+            urls += [shortcode[k] for k in ("src", "link") if k in shortcode]
+        return urls
 
     def asset_urls(self):
         """Every URL that is fetched as a file: images, their enlarge links, upload links."""
@@ -341,7 +361,7 @@ def check_internal_links(public, base_url):
 
 class Results:
     def __init__(self):
-        self.points = {n: {"pass": 0, "fail": 0, "skipped": "", "notes": [], "failures": []} for n in POINTS}
+        self.points = {n: {"pass": 0, "fail": 0, "skipped": "", "notes": [], "info": [], "failures": []} for n in POINTS}
 
     def record(self, point, subject, problems):
         entry = self.points[point]
@@ -353,6 +373,9 @@ class Results:
 
     def skip(self, point, why):
         self.points[point]["skipped"] = why
+
+    def info(self, point, subject, text):
+        self.points[point]["info"].append((subject, text))
 
     def note(self, point, text):
         self.points[point]["notes"].append(text)
@@ -410,9 +433,12 @@ def check_front_matter(post, fields, table):
     return problems
 
 
+def old_host_pattern(rules):
+    return "|".join(re.escape(h) for h in sorted(
+        {h[4:] if h.startswith("www.") else h for h in rules.old_hosts})) or "(?!)"
+
+
 FORBIDDEN = [
-    ("old site host", lambda rules: "|".join(re.escape(h) for h in sorted(
-        {h[4:] if h.startswith("www.") else h for h in rules.old_hosts})) or "(?!)"),
     ("tracking-redirect host", lambda rules: "|".join(re.escape(h) for h in sorted(rules.tracking_hosts)) or "(?!)"),
     ("[caption", lambda rules: r"\[caption"),
     ("lang:", lambda rules: r"lang:"),
@@ -425,11 +451,30 @@ FORBIDDEN = [
 
 
 def check_forbidden(document, view, rules):
-    """Point 6. It covers everything outside fenced code blocks: front matter,
-    prose, inline code, inline HTML, shortcodes and link targets. The content
-    of a fenced code block is exempt, because point 4 requires it to be
-    byte-identical to the source, whatever the source says."""
+    """Point 6. Returns (problems, plain-text mentions of the old domain).
+
+    The old domain is forbidden only as a live reference: a link target, an
+    image or media source, any other URL attribute, or the front matter url.
+    Naming it in prose, inline code, a code block, an image description or a
+    caption is the author's text and is kept; those mentions are counted and
+    reported as information.
+
+    The other strings are forbidden everywhere outside fenced code blocks.
+    The content of a fenced block is exempt, because point 4 requires it to
+    be byte-identical to the source.
+    """
     problems = []
+    old = re.compile(old_host_pattern(rules), re.I)
+    fields, _ = split_front_matter(document)
+    urls = view.url_values() + ([fields["url"]] if fields and "url" in fields else [])
+    live = 0
+    for url in urls:
+        hits = len(old.findall(url))
+        if hits:
+            live += hits
+            problems.append("old site host in a live reference: %s" % url[:120])
+    mentions = max(0, len(old.findall(document)) - live)
+
     fence = 0                   # length of the open fence, 0 when outside one
     for number, line in enumerate(document.split("\n"), 1):
         if fence:
@@ -448,7 +493,7 @@ def check_forbidden(document, view, rules):
     for url in view.asset_urls():
         if url.startswith("http://"):
             problems.append("http:// asset URL: %s" % url)
-    return problems
+    return problems, mentions
 
 
 def check_assets(view, tree, export, rules, supplements, label):
@@ -537,7 +582,11 @@ def verify(export, out, rules=DEFAULT, public=None, hugo_log=None, supplements=N
             problems += check_assets(view, public, export, rules, supplements, "the built site")
         results.record(5, post.slug, problems)
 
-        results.record(6, post.slug, check_forbidden(document, view, rules))
+        problems, mentions = check_forbidden(document, view, rules)
+        results.record(6, post.slug, problems)
+        if mentions:
+            results.info(6, post.slug, "%d plain-text mention%s of the old domain (allowed)" % (
+                mentions, "" if mentions == 1 else "s"))
 
         # 7: fragments, in the Markdown and (if built) in the page
         fragments = [u[1:] for u in view.links if u.startswith("#")]
@@ -620,6 +669,8 @@ def print_results(results):
         print("%d. %s     %s\n   passed %d, failed %d" % (number, status, title, entry["pass"], entry["fail"]))
         for note in entry["notes"]:
             print("   note: " + note)
+        for subject, text in entry["info"]:
+            print("   info %s: %s" % (subject, text))
         for subject, problem in entry["failures"]:
             print("   FAIL %s: %s" % (subject, problem))
 

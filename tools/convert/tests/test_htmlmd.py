@@ -233,9 +233,11 @@ class Links(Base):
         url = "https://github.com/olduser/tool/blob/master/a.py#L3"
         out = self.md('<a href="%s">%s</a> and <a href="http://github.com/OldUser/notes">notes</a>' % (url, url))
         new = "https://github.com/newuser/tool/blob/master/a.py#L3"
-        # The target changes; the visible text is the post's own and stays.
-        self.assertEqual(out, "[%s](%s) and [notes](https://github.com/newuser/notes)\n" % (url, new))
-        self.assertEqual(len(self.site.github_rewritten), 2)
+        # A label that is the URL itself follows the new address; any other label stays.
+        self.assertEqual(out, "[%s](%s) and [notes](https://github.com/newuser/notes)\n" % (new, new))
+        self.assertEqual(self.md('<a href="https://github.com/olduser/tool">olduser/tool on GitHub</a>'),
+                         "[olduser/tool on GitHub](https://github.com/newuser/tool)\n")
+        self.assertEqual(len(self.site.github_rewritten), 3)
         self.assertEqual(self.site.external_http, [])
 
     def test_old_account_link_to_an_unknown_repository_is_left_and_listed(self):

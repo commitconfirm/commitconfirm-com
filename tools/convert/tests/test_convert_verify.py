@@ -258,23 +258,77 @@ class EndToEnd(unittest.TestCase):
         lines = {re.search(r" on line (\d+): ", p).group(1) for p in self.failures(self.verify(), 6)}
         self.assertEqual(len(lines), 1)                          # only the line after the closing fence
 
-    def test_point_6_still_fails_outside_code_blocks(self):
+    def with_opening(self, text):
+        original = self.read("content", "posts", "main-post.md")
+        fixtures.write(self.path("content", "posts", "main-post.md"), original.replace("Opening line", text))
+        try:
+            return self.verify()
+        finally:
+            fixtures.write(self.path("content", "posts", "main-post.md"), original)
+
+    def test_point_6_other_strings_still_fail_outside_code_blocks(self):
         cases = {
-            "prose": "See www.old.example for more.",
-            "inline code": "Run `fetch http://old.example/cert.pem` now.",
+            "prose": "See track.example for more.",
+            "inline code": "Run `fetch [caption x` now.",
             "inline HTML": '<span style="color: red;">alarm</span>',
-            "link target": "[here](https://www.old.example/second-post/)",
-            "image description": '![Shows "www.old.example/" removed](/wp-content/uploads/2020/01/plain.png)',
-            "shortcode": '{{< img src="/wp-content/uploads/2020/01/plain.png" alt="x" caption="from old.example" >}}',
+            "link target": "[here](http://track.example/c/abc)",
+            "shortcode": '{{< img src="/wp-content/uploads/2020/01/plain.png" alt="x" caption="mce_y" >}}',
             "fence info line": "```lang:ps\nx\n```",
         }
-        original = self.read("content", "posts", "main-post.md")
         for where, text in cases.items():
-            fixtures.write(self.path("content", "posts", "main-post.md"), original.replace("Opening line", text))
-            self.assertEqual(len(self.failures(self.verify(), 6)), 1, where)
-        fixtures.write(self.path("content", "posts", "main-post.md"),
-                       original.replace('title: "Main', 'title: "old.example Main'))
-        self.assertEqual(len(self.failures(self.verify(), 6)), 1, "front matter")
+            self.assertEqual(len(self.failures(self.with_opening(text), 6)), 1, where)
+
+    def test_point_6_old_domain_as_a_live_reference_fails(self):
+        cases = {
+            "link target": "[here](https://www.old.example/second-post/)",
+            "bracketed link target": "[here](<https://old.example/a (b)>)",
+            "image source": "![x](https://old.example/pic.png)",
+            "shortcode src": '{{< img src="https://www.old.example/pic.png" alt="x" >}}',
+            "shortcode link": '{{< img src="/wp-content/uploads/2020/01/plain.png" alt="x" link="https://old.example/p.png" >}}',
+            "raw href": '<a href="https://WWW.OLD.EXAMPLE/x">x</a>',
+            "raw src": '<img src="https://old.example/pic.png" alt="x">',
+            "other URL attribute": '<video poster="https://old.example/p.png"></video>',
+        }
+        for where, text in cases.items():
+            problems = self.failures(self.with_opening(text), 6)
+            self.assertEqual(len([p for p in problems if "live reference" in p]), 1, where)
+        self.edit_post('url: "/main-post/"', 'url: "https://www.old.example/main-post/"')
+        self.assertEqual(len([p for p in self.failures(self.verify(), 6) if "live reference" in p]), 1, "front matter")
+
+    def test_point_6_old_domain_as_plain_text_is_allowed_and_counted(self):
+        text = ('The rule matches "www.old.example/" and `fetch http://old.example/cert.pem`.\n\n'
+                '![Shows "www.old.example/" removed](/wp-content/uploads/2020/01/plain.png)\n\n'
+                '{{< img src="/wp-content/uploads/2020/01/plain.png" alt="x" caption="from old.example" >}}\n\n'
+                "[old.example](https://new.example/)\n\n```\ncurl https://old.example/\n```")
+        results = self.with_opening(text)
+        self.assertEqual(self.failures(results, 6), [])
+        self.assertEqual(results.points[6]["info"],
+                         [("main-post", "6 plain-text mentions of the old domain (allowed)")])
+
+    def test_point_6_counts_mentions_apart_from_live_references(self):
+        results = self.with_opening("[www.old.example](https://www.old.example/second-post/) and old.example")
+        self.assertEqual(len(self.failures(results, 6)), 1)
+        self.assertEqual(results.points[6]["info"], [("main-post", "2 plain-text mentions of the old domain (allowed)")])
+
+    def test_point_2_allows_a_rewritten_github_link_label(self):
+        root = os.path.join(self.tmp.name, "gh2")
+        old, new = "https://github.com/olduser/tool/tree/main", "https://github.com/newuser/tool/tree/main"
+        body = 'Code: <a href="%s">%s</a> or <a href="https://github.com/olduser/notes">olduser notes</a>.' % (old, old)
+        export = fixtures.make_export(root, [fixtures.item("gh-post", "GH", body, [("category", "networking")])])
+        out, supplements = os.path.join(root, "out"), os.path.join(export, "supplements")
+        conv.convert(export, out, RULES, overrides=fixtures.make_overrides(root), supplements=supplements)
+        with open(os.path.join(out, "content", "posts", "gh-post.md")) as handle:
+            self.assertIn("[%s](%s)" % (new, new), handle.read())
+        public = os.path.join(root, "public")
+
+        def result(label):
+            page = '<p>Code: <a href="%s">%s</a> or <a href="https://github.com/newuser/notes">olduser notes</a>.</p>' % (new, label)
+            fixtures.write(os.path.join(public, "gh-post", "index.html"), PAGE % {"title": "GH", "body": page})
+            results = ver.verify(export, out, RULES, public=public, supplements=supplements)
+            return [p for s, p in results.points[2]["failures"] if s == "gh-post"]
+
+        self.assertEqual(result(new), [])                 # the label follows the new address
+        self.assertEqual(len(result(old)), 1)             # the old label is no longer what is expected
 
     def test_point_7_catches_a_fragment_with_no_id(self):
         self.edit_post(" {#target}", "")

@@ -193,21 +193,32 @@ class Site:
             if slug in self.post_slugs:
                 return "/%s/" % slug + ("#" + parts.fragment if parts.fragment else "")
             raise ConversionError("link into the old site that is neither a migrating post nor an upload: %s" % href)
-        if host in ("github.com", "www.github.com") and self.rules.github_old_owner:
-            segments = parts.path.split("/")
-            if len(segments) > 1 and segments[1].lower() == self.rules.github_old_owner.lower():
-                known = {repo.lower() for repo in self.rules.github_repos}
-                if len(segments) > 2 and segments[2].lower() in known:
-                    segments[1] = self.rules.github_new_owner
-                    href = urlunsplit(("https", "github.com", "/".join(segments), parts.query, parts.fragment))
-                    self.github_rewritten.append((self.slug, href))
-                    return href
-                self.github_unchanged.append((self.slug, href))
+        moved = self.github_target(href)
+        if moved:
+            self.github_rewritten.append((self.slug, moved))
+            return moved
+        if host in ("github.com", "www.github.com") and self.rules.github_old_owner \
+                and parts.path.split("/")[1:2] and \
+                parts.path.split("/")[1].lower() == self.rules.github_old_owner.lower():
+            self.github_unchanged.append((self.slug, href))
         if parts.scheme == "http":
             self.external_http.append((self.slug, href))     # left as is; never probed here
         elif parts.scheme not in ("https", "mailto"):
             raise ConversionError("link with an unexpected scheme: %s" % href)
         return href
+
+    def github_target(self, href):
+        """The new-account URL for a link to one of the old account's listed
+        repositories, or None if the link is not one of those."""
+        parts = urlsplit(href.strip())
+        if (parts.hostname or "").lower() not in ("github.com", "www.github.com") or not self.rules.github_old_owner:
+            return None
+        segments = parts.path.split("/")
+        if len(segments) < 3 or segments[1].lower() != self.rules.github_old_owner.lower() \
+                or segments[2].lower() not in {repo.lower() for repo in self.rules.github_repos}:
+            return None
+        segments[1] = self.rules.github_new_owner
+        return urlunsplit(("https", "github.com", "/".join(segments), parts.query, parts.fragment))
 
     def gist(self, gist_id):
         if gist_id not in self.rules.gists:
