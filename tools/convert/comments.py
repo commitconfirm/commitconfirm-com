@@ -11,7 +11,8 @@ comments, each holding only
     parent  the id of the comment it replies to, or 0
     name    the first word of the display name
     date    the original time, with the offset WordPress recorded
-    text    plain text: no HTML, no link (URL schemes are removed)
+    text    plain text: no HTML, no link (URL schemes are removed), with
+            the owner's per-comment edits in TEXT_RULES applied
     author  true for the post author's own replies
 
 It never writes an email address, an IP address, a commenter URL, a user agent
@@ -36,6 +37,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from convert import NS, find_wxr, iso_date  # noqa: E402
 from htmlmd import ConversionError  # noqa: E402
+from rules import DEFAULT  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DEFAULT_CONTENT = os.path.join(REPO, "content", "posts")
@@ -44,6 +46,24 @@ DEFAULT_OUT = os.path.join(REPO, "data", "legacy_comments.json")
 # Comment ids the owner has decided not to publish (a removal request, for
 # example). An id says nothing about the person; the reason stays private.
 DROP_IDS = frozenset()
+
+# Edits to the text of single comments, decided by the owner, keyed by comment
+# id and applied in order after the conversion to plain text. Each is one of
+#
+#   ("drop_last_lines", n)          remove the last n lines of the text
+#   ("replace", pattern, with)      re.sub over the text; must match at least once
+#
+# A pattern describes where the text to replace sits (after `root@` in a
+# prompt, after the time in a log line); it never spells out what is replaced.
+PROMPT_HOST = (r"(?<=root@)[\w-]+(?=>)", "switch")
+SYSLOG_HOST = (r"(\d\d:\d\d:\d\d +)[\w-]+(?= \w+\[\d+\]:)", r"\1switch")
+TEXT_RULES = {
+    1335: (("drop_last_lines", 2),),
+    12961: (("drop_last_lines", 1),),
+    22030: (("replace",) + PROMPT_HOST,),
+    22031: (("replace",) + PROMPT_HOST,),
+    22033: (("replace",) + SYSLOG_HOST,),
+}
 
 # Reasons a comment is left out, in the order they are tested.
 NOT_COMMENT = "pingback or trackback"
@@ -172,6 +192,34 @@ def plain_text(source):
     return re.sub(r"\n{3,}", "\n\n", text).strip(), notes
 
 
+def github_rewrite(text, rules=DEFAULT):
+    """Point an address under the old GitHub account at the new one, for the
+    repositories that moved (the same list the post links use)."""
+    if not (rules.github_old_owner and rules.github_repos):
+        return text
+    pattern = r"(?i)(?<![\w.-])((?:www\.)?github\.com/)%s(/(?:%s)(?![\w.-]))" % (
+        re.escape(rules.github_old_owner), "|".join(re.escape(r) for r in sorted(rules.github_repos)))
+    return re.sub(pattern, lambda m: m.group(1) + rules.github_new_owner + m.group(2), text)
+
+
+def apply_text_rules(text, operations):
+    """Apply one comment's owner-decided edits. A rule that no longer fits
+    the text stops the run, so an edit can never be skipped silently."""
+    for operation in operations:
+        if operation[0] == "drop_last_lines":
+            lines = text.split("\n")
+            if len(lines) <= operation[1]:
+                raise ConversionError("drop_last_lines %d: the text has only %d lines" % (operation[1], len(lines)))
+            text = "\n".join(lines[:-operation[1]]).rstrip()
+        elif operation[0] == "replace":
+            text, count = re.subn(operation[1], operation[2], text)
+            if not count:
+                raise ConversionError("replace rule matched nothing")
+        else:
+            raise ConversionError("unknown text rule %r" % (operation[0],))
+    return text
+
+
 TITLES = frozenset({"mr", "mrs", "ms", "miss", "dr", "prof", "sir", "the", "a", "an"})
 
 
@@ -263,8 +311,9 @@ def drop_reason(slug, raw, slugs, drop_ids=DROP_IDS):
 
 # ---------------------------------------------------------------- building
 
-def build(wxr_path, slugs, drop_ids=DROP_IDS):
+def build(wxr_path, slugs, drop_ids=DROP_IDS, text_rules=None, rules=DEFAULT):
     """Return (data, report). data is what the site publishes."""
+    text_rules = TEXT_RULES if text_rules is None else text_rules
     dropped, total = Counter(), 0
     kept = {}
     for slug, raw in read_comments(wxr_path):
@@ -275,7 +324,7 @@ def build(wxr_path, slugs, drop_ids=DROP_IDS):
         else:
             kept.setdefault(slug, []).append(raw)
 
-    data, flags, names = {}, [], Counter()
+    data, flags, names, edited = {}, [], Counter(), []
     for slug in sorted(kept):
         ids = {int(raw["id"]) for raw in kept[slug]}
         entries = []
@@ -283,6 +332,17 @@ def build(wxr_path, slugs, drop_ids=DROP_IDS):
             name, notes = display_name(raw["name"])
             text, text_notes = plain_text(raw["content"])
             notes += text_notes
+            comment_id = int(raw["id"])
+            rewritten = github_rewrite(text, rules)
+            if rewritten != text:
+                edited.append((slug, comment_id, "GitHub account name updated"))
+            text = rewritten
+            if comment_id in text_rules:
+                try:
+                    text = apply_text_rules(text, text_rules[comment_id])
+                except ConversionError as error:
+                    raise ConversionError("comment %d: %s" % (comment_id, error))
+                edited.append((slug, comment_id, "; ".join(sorted({op[0] for op in text_rules[comment_id]}))))
             if not raw["by_author"] and name_in_text(raw["name"], text):
                 notes.append("the text contains the rest of the commenter's display name")
             parent = int(raw["parent"] or 0)
@@ -296,7 +356,11 @@ def build(wxr_path, slugs, drop_ids=DROP_IDS):
             flags += [(slug, date[:10], int(raw["id"]), note) for note in notes]
         data[slug] = entries
 
+    unused = sorted(set(text_rules) - {i for _, i, _ in edited})
+    if unused:
+        raise ConversionError("TEXT_RULES names comments that are not published: %s" % unused)
     report = {
+        "edited": edited,
         "total": total,
         "kept": sum(len(v) for v in data.values()),
         "kept_by_author": sum(1 for v in data.values() for c in v if c["author"]),
@@ -324,6 +388,8 @@ def format_report(report):
     lines += ["  %3d  %s" % (count, slug) for slug, count in report["per_post"].items()]
     lines += ["", "Display names as they will appear (comments):"]
     lines += ["  %3d  %s" % (count, name) for name, count in report["names"].items()]
+    lines += ["", "Text edited by rule (%d):" % len(report["edited"])]
+    lines += ["  %s  #%d  %s" % edit for edit in report["edited"]]
     lines += ["", "To look at before publishing (%d):" % len(report["flags"])]
     lines += ["  %s  %s  #%d  %s" % flag for flag in report["flags"]]
     return "\n".join(lines) + "\n"

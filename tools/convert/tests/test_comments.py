@@ -32,11 +32,11 @@ def private_data_problems(text):
     return problems
 
 
-def build(items, slugs=("kept-post",), drop_ids=frozenset()):
+def build(items, slugs=("kept-post",), drop_ids=frozenset(), text_rules=None):
     with tempfile.TemporaryDirectory() as root:
         path = os.path.join(root, "export.xml")
         fixtures.write(path, comments_wxr(items))
-        return com.build(path, set(slugs), drop_ids)
+        return com.build(path, set(slugs), drop_ids, text_rules or {}, fixtures.RULES)
 
 
 class Selection(unittest.TestCase):
@@ -176,6 +176,54 @@ class Text(unittest.TestCase):
 
     def test_whitespace(self):
         self.assertEqual(com.plain_text("a  \r\n\r\n\r\n\r\n    b\n")[0], "a\n\n    b")
+
+
+class TextRules(unittest.TestCase):
+    OUTPUT = ("It fails:\n\nroot@lab-sw-9> show thing\nok\n\nroot@lab-sw-9> show log\n"
+              "Jan  2 03:04:05 LAB-SW-9 daemon[12]: PoE: failed\nJan  2 03:04:06  LAB-SW-9 other[3]: done\n"
+              "The LAB model is fine.\n\nRegards,\nPat Example")
+
+    def test_trailing_lines_are_dropped(self):
+        self.assertEqual(com.apply_text_rules("Body.\n\nRegards,\nPat Example", (("drop_last_lines", 1),)),
+                         "Body.\n\nRegards,")
+        self.assertEqual(com.apply_text_rules("Body.\n\n~ Pat\nAKA: Sam Sample", (("drop_last_lines", 2),)), "Body.")
+
+    def test_hostname_is_replaced_in_prompts_and_log_lines_only(self):
+        text = com.apply_text_rules(self.OUTPUT, (("replace",) + com.PROMPT_HOST, ("replace",) + com.SYSLOG_HOST,
+                                                  ("drop_last_lines", 1)))
+        self.assertEqual(text, "It fails:\n\nroot@switch> show thing\nok\n\nroot@switch> show log\n"
+                               "Jan  2 03:04:05 switch daemon[12]: PoE: failed\nJan  2 03:04:06  switch other[3]: done\n"
+                               "The LAB model is fine.\n\nRegards,")
+
+    def test_a_rule_that_does_not_fit_stops_the_run(self):
+        for text, operations in (("no prompt here", (("replace",) + com.PROMPT_HOST,)),
+                                 ("one line", (("drop_last_lines", 1),)),
+                                 ("text", (("shorten", 1),))):
+            with self.assertRaises(ConversionError):
+                com.apply_text_rules(text, operations)
+
+    def test_rules_apply_to_their_comment_only(self):
+        items = [commented_item("kept-post", [comment(10, "Pat", "One.\nPat Example"),
+                                              comment(11, "Sam", "Two.\nSam Sample")])]
+        data, report = build(items, text_rules={11: (("drop_last_lines", 1),)})
+        self.assertEqual([c["text"] for c in data["kept-post"]], ["One.\nPat Example", "Two."])
+        self.assertEqual(report["edited"], [("kept-post", 11, "drop_last_lines")])
+        self.assertNotIn("Sample", com.format_report(report))
+
+    def test_a_rule_for_an_unpublished_comment_stops_the_run(self):
+        items = [commented_item("kept-post", [comment(10, "Pat", "One.")])]
+        with self.assertRaises(ConversionError):
+            build(items, text_rules={99: (("drop_last_lines", 1),)})
+
+    def test_old_github_account_is_rewritten_for_moved_repositories(self):
+        source = "See https://github.com/olduser/notes/blob/master/a.md and github.com/olduser/other and github.com/olduser/notesmore"
+        self.assertEqual(com.github_rewrite(com.plain_text(source)[0], fixtures.RULES),
+                         "See github.com/newuser/notes/blob/master/a.md and github.com/olduser/other "
+                         "and github.com/olduser/notesmore")
+        items = [commented_item("kept-post", [comment(10, "owner", "At github.com/olduser/Tool", user=1)])]
+        data, report = build(items)
+        self.assertEqual(data["kept-post"][0]["text"], "At github.com/newuser/Tool")
+        self.assertEqual(report["edited"], [("kept-post", 10, "GitHub account name updated")])
 
 
 class VerifierIgnoresComments(unittest.TestCase):

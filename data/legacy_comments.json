@@ -41,7 +41,7 @@
       "parent": 0,
       "name": "Rhiannon",
       "date": "2017-10-13T14:03:29+00:00",
-      "text": "Thanks for the info.  I was trying to figure out why it was missing from the PolicyDefinitions folder (and Group Policy in General).  Great work, Dr Brule!\n\n~ Rhiannon\nAKA:  Jimmy Brungus",
+      "text": "Thanks for the info.  I was trying to figure out why it was missing from the PolicyDefinitions folder (and Group Policy in General).  Great work, Dr Brule!",
       "author": false
     },
     {
@@ -231,7 +231,7 @@
       "parent": 0,
       "name": "Marshall",
       "date": "2021-09-09T10:22:02-06:00",
-      "text": "I have a EX-2200-C that is having a similar issue, however it won't accept the upgrade command, as in it won't even let me type characters after \"file\". Any last ditch ideas I can try? I've zeroized it already.\n\nroot@s1-ex2200> ...stem firmware upgrade poe fpc-slot 0 file\n                                                                                                         ^\nsyntax error\n\nroot@s1-ex2200> show poe controller\nController  Maximum   Power         Guard    Management   Status        Lldp\nindex       power     consumption   band                                Priority\n   0        100.00W   0.00W           0W                  DEVICE FAIL   Disabled\n\nroot@s1-ex2200> show chassis firmware detail\nFPC 0\n   Boot SYSPLD             20\n   PoE firmware            Unknown\n   PFE-0                   3\n   Boot Firmware\n      uboot                U-Boot 1.1.6 (Apr  4 2013 - 10:33:10)   1.0.0\n      loader               FreeBSD/arm U-Boot loader 1.1\n\n{master:0}",
+      "text": "I have a EX-2200-C that is having a similar issue, however it won't accept the upgrade command, as in it won't even let me type characters after \"file\". Any last ditch ideas I can try? I've zeroized it already.\n\nroot@switch> ...stem firmware upgrade poe fpc-slot 0 file\n                                                                                                         ^\nsyntax error\n\nroot@switch> show poe controller\nController  Maximum   Power         Guard    Management   Status        Lldp\nindex       power     consumption   band                                Priority\n   0        100.00W   0.00W           0W                  DEVICE FAIL   Disabled\n\nroot@switch> show chassis firmware detail\nFPC 0\n   Boot SYSPLD             20\n   PoE firmware            Unknown\n   PFE-0                   3\n   Boot Firmware\n      uboot                U-Boot 1.1.6 (Apr  4 2013 - 10:33:10)   1.0.0\n      loader               FreeBSD/arm U-Boot loader 1.1\n\n{master:0}",
       "author": false
     },
     {
@@ -239,7 +239,7 @@
       "parent": 22030,
       "name": "Marshall",
       "date": "2021-09-09T10:23:41-06:00",
-      "text": "root@s1-ex2200> ...stem firmware upgrade poe fpc-slot 0\nUnable to initiate firmware upgrade.",
+      "text": "root@switch> ...stem firmware upgrade poe fpc-slot 0\nUnable to initiate firmware upgrade.",
       "author": false
     },
     {
@@ -247,7 +247,7 @@
       "parent": 22031,
       "name": "Marshall",
       "date": "2021-09-09T11:33:17-06:00",
-      "text": "root> show log messages\nSep  9 10:00:02 S1-EX2200 newsyslog[2262]: logfile turned over due to size>128K\nSep  9 10:00:04  S1-EX2200 chassism[1231]: PoE: Write to PoE controller failed\nSep  9 10:00:04  S1-EX2200 chassism[1231]: PoE: poe_restore_factory_defaults failed\n\nEverything I can see points to a dead POE controller, but oddly it's still providing PoE power, the chassis just can't see it.",
+      "text": "root> show log messages\nSep  9 10:00:02 switch newsyslog[2262]: logfile turned over due to size>128K\nSep  9 10:00:04  switch chassism[1231]: PoE: Write to PoE controller failed\nSep  9 10:00:04  switch chassism[1231]: PoE: poe_restore_factory_defaults failed\n\nEverything I can see points to a dead POE controller, but oddly it's still providing PoE power, the chassis just can't see it.",
       "author": false
     },
     {
@@ -535,7 +535,7 @@
       "parent": 12424,
       "name": "jimmy",
       "date": "2020-04-19T08:05:17-06:00",
-      "text": "No, you have to specify this in the 'device_type' property, and it needs to be specific.\n\nI didn't find this documented all that well with Netmiko, so I put together a list of the device types here:\n\ngithub.com/consentfactory/knowledgebase/blob/master/scripting/python/netmiko_device_types.md",
+      "text": "No, you have to specify this in the 'device_type' property, and it needs to be specific.\n\nI didn't find this documented all that well with Netmiko, so I put together a list of the device types here:\n\ngithub.com/commitconfirm/knowledgebase/blob/master/scripting/python/netmiko_device_types.md",
       "author": true
     },
     {
@@ -543,7 +543,7 @@
       "parent": 0,
       "name": "Other",
       "date": "2020-05-12T13:55:34-06:00",
-      "text": "Hi there Jimmy,\n\nThis script is looking like exactly what I need - although maybe slightly more complicated than what I can handle right now ;) I'm pretty new @ Python and one thing I can't quite grasp is the modules part. So I have Netmiko installed and working just fine, but want to make this next step to connect to multiple devices safely in one script such as you've created.\n\nNow if I look at your import section:\nfrom pprint import pprint\nimport signal,os\nfrom queue import Queue\nimport threading\n\nIf I use 'pip3 list' I see I have none of these modules installed. However if I do a 'pip3 search pprint' for example it does not list it. All it does is list pprintpp - so how do I get these modules? Same goes for 'signal', 'os', 'queue' and 'threading' (if these even are modules which I'm starting to doubt more and more).\n\nHope you can clear this up for me. Thanks for sharing your script and knowledge.\n\nKind regards,\nJimmy",
+      "text": "Hi there Jimmy,\n\nThis script is looking like exactly what I need - although maybe slightly more complicated than what I can handle right now ;) I'm pretty new @ Python and one thing I can't quite grasp is the modules part. So I have Netmiko installed and working just fine, but want to make this next step to connect to multiple devices safely in one script such as you've created.\n\nNow if I look at your import section:\nfrom pprint import pprint\nimport signal,os\nfrom queue import Queue\nimport threading\n\nIf I use 'pip3 list' I see I have none of these modules installed. However if I do a 'pip3 search pprint' for example it does not list it. All it does is list pprintpp - so how do I get these modules? Same goes for 'signal', 'os', 'queue' and 'threading' (if these even are modules which I'm starting to doubt more and more).\n\nHope you can clear this up for me. Thanks for sharing your script and knowledge.\n\nKind regards,",
       "author": false
     },
     {

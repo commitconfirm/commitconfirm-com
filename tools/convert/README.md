@@ -179,6 +179,12 @@ Per migrated post slug, each comment holds only `id`, `parent`, `name`, `date`,
   address typed into a comment is replaced with a marker such as
   `[email removed]`. A private-range address (RFC 1918, loopback) is kept and
   reported.
+- **Owner's edits:** `TEXT_RULES` at the top of the script lists, by comment
+  id, edits the owner decided on: dropping trailing lines, or replacing text
+  found by its position (the host in a prompt or a log line). The rules do not
+  spell out what they remove, and a rule that no longer fits stops the run.
+  An address under the old GitHub account is pointed at the new one for the
+  repositories that moved, as in the posts.
 - **Threading:** `parent` is the id of the comment replied to, or 0. A reply
   whose parent is not published becomes a top-level comment.
 
