@@ -152,7 +152,7 @@ class Images(Base):
         body = ('[caption id="attachment_2" align="aligncenter" width="40"]<a href="%s2020/01/plain.png">'
                 '<img class="size-full wp-image-1" src="%s2020/01/plain.png" alt="Say &quot;hi&quot;" width="40" '
                 'height="30" /></a> Line one <br />with <a href="https://example.org/c">credit</a>[/caption]' % (UP, UP))
-        self.assertEqual(self.md(body), '{{< img src="/wp-content/uploads/2020/01/plain.png" alt=`Say "hi"` '
+        self.assertEqual(self.md(body), '{{< img src="/wp-content/uploads/2020/01/plain.png" alt=`Say "hi"` width="auto" '
                          'caption="Line one<br>with [credit](https://example.org/c)" '
                          'link="/wp-content/uploads/2020/01/plain.png" >}}\n')
 
@@ -248,6 +248,12 @@ class Links(Base):
         self.assertEqual(self.site.github_unchanged, [("main-post", "https://github.com/olduser/vanished"),
                                                       ("main-post", "https://github.com/olduser")])
         self.assertEqual(self.site.github_rewritten, [])
+
+    def test_http_link_is_upgraded_only_where_https_was_seen_to_answer(self):
+        out = self.md('<a href="http://secure.example.com/page?x=1">a</a> <a href="http://secure.example.com/other">b</a>')
+        self.assertEqual(out, "[a](https://secure.example.com/page?x=1) [b](http://secure.example.com/other)\n")
+        self.assertEqual(self.site.https_upgraded, [("main-post", "https://secure.example.com/page?x=1")])
+        self.assertEqual(self.site.external_http, [("main-post", "http://secure.example.com/other")])
 
     def test_url_with_parentheses_is_bracketed(self):
         self.assertEqual(self.md('<a href="https://e.example/a_(b)">x</a>'), "[x](<https://e.example/a_(b)>)\n")

@@ -8,7 +8,8 @@ writes, under OUT:
 
     content/posts/<slug>.md                      one per migrating post
     static/wp-content/uploads/YYYY/MM/<file>     originals and inventoried variants
-    tag-mapping.tsv, post-tags.tsv               draft tag mapping, for review
+    tag-mapping.md, tag-mapping.tsv, post-tags.tsv   tag mapping, for review
+    term-table.tsv                                   the same mapping, for the redirect map
     conversion-report.json                       counts, file list, link lists
 
 Works offline. See README.md for what must never be committed.
@@ -117,7 +118,8 @@ class Site:
         self.supplements = supplements
         self.slug = None
         self.tracking_decoded = 0
-        self.external_http = []        # (post slug, url)
+        self.external_http = []        # (post slug, url): left as http://
+        self.https_upgraded = []       # (post slug, new url)
         self.hotlinked_used = set()
         self.gists_used = set()
         self.github_rewritten = []     # (post slug, new url)
@@ -201,7 +203,10 @@ class Site:
                 and parts.path.split("/")[1:2] and \
                 parts.path.split("/")[1].lower() == self.rules.github_old_owner.lower():
             self.github_unchanged.append((self.slug, href))
-        if parts.scheme == "http":
+        if parts.scheme == "http" and href in self.rules.https_upgrades:
+            href = "https://" + href[len("http://"):]
+            self.https_upgraded.append((self.slug, href))
+        elif parts.scheme == "http":
             self.external_http.append((self.slug, href))     # left as is; never probed here
         elif parts.scheme not in ("https", "mailto"):
             raise ConversionError("link with an unexpected scheme: %s" % href)
@@ -343,7 +348,8 @@ def write_media(files, export, out, rules):
 
 # ---------------------------------------------------------------- main
 
-OWNED = ["content", "static", "tag-mapping.tsv", "post-tags.tsv", "conversion-report.json"]
+OWNED = ["content", "static", "tag-mapping.tsv", "tag-mapping.md", "term-table.tsv", "post-tags.tsv",
+         "conversion-report.json"]
 
 
 def convert(export, out, rules=DEFAULT, overrides=None, supplements=None,
@@ -405,6 +411,10 @@ def convert(export, out, rules=DEFAULT, overrides=None, supplements=None,
 
     with open(os.path.join(out, "tag-mapping.tsv"), "w", encoding="utf-8", newline="\n") as handle:
         handle.write(tagmod.table_tsv(rows))
+    with open(os.path.join(out, "tag-mapping.md"), "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(tagmod.table_markdown(rows, post_tags, rules))
+    with open(os.path.join(out, "term-table.tsv"), "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(tagmod.term_table_tsv(rows))
     by_slug = {p.slug: p for p in posts}
     with open(os.path.join(out, "post-tags.tsv"), "w", encoding="utf-8", newline="\n") as handle:
         handle.write("post\told_categories\told_tags\tnew_tags\tassigned_by_hand\n")
@@ -433,6 +443,7 @@ def convert(export, out, rules=DEFAULT, overrides=None, supplements=None,
         "tracking_links_decoded": site.tracking_decoded,
         "external_http_links": [{"post": slug, "url": url} for slug, url in site.external_http],
         "external_http_hosts": hosts,
+        "https_upgraded_links": [{"post": slug, "url": url} for slug, url in site.https_upgraded],
         "github_links_rewritten": [{"post": slug, "url": url} for slug, url in site.github_rewritten],
         "github_links_unchanged": [{"post": slug, "url": url} for slug, url in site.github_unchanged],
         "tag_table_rows": len(rows),
@@ -474,8 +485,8 @@ def main(argv=None):
     print("media bytes written:      %d" % m["bytes_written"])
     print("media by status:          %s" % m["by_status"])
     print("tracking links decoded:   %d" % report["tracking_links_decoded"])
-    print("external http:// links:   %d on %d hosts (left as is, not probed)" % (
-        len(report["external_http_links"]), len(report["external_http_hosts"])))
+    print("external http:// links:   %d upgraded to https, %d on %d hosts left as http" % (
+        len(report["https_upgraded_links"]), len(report["external_http_links"]), len(report["external_http_hosts"])))
     print("old-account GitHub links: %d rewritten, %d left unchanged" % (
         len(report["github_links_rewritten"]), len(report["github_links_unchanged"])))
     for entry in report["github_links_unchanged"]:

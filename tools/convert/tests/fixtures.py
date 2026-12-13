@@ -25,6 +25,7 @@ RULES = Rules(
         "abc123": {"owner": "newuser", "file": "tool.py", "mode": "inline", "lang": "python"},
         "def456": {"owner": "newuser", "file": "big.txt", "mode": "link", "lang": ""},
     },
+    https_upgrades=frozenset({"http://secure.example.com/page?x=1"}),
     github_old_owner="olduser",
     github_new_owner="newuser",
     github_repos=frozenset({"Tool", "notes"}),

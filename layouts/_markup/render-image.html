@@ -1,10 +1,16 @@
-<a href="{{ if not (strings.HasPrefix .Destination "http") }}{{ .Page.RelPermalink }}{{end}}{{ .Destination | safeURL }}">
+{{- /* A destination relative to the page (a bundle resource) gets the page's
+       path; a full URL or a root-absolute path is used as it is. */ -}}
+{{- $dest := .Destination -}}
+{{- if not (or (strings.HasPrefix $dest "http") (strings.HasPrefix $dest "/")) -}}
+  {{- $dest = printf "%s%s" .Page.RelPermalink $dest -}}
+{{- end -}}
+<a href="{{ $dest | safeURL }}">
 <img
-  src='{{ if not (strings.HasPrefix .Destination "http") }}{{ .Page.RelPermalink }}{{end}}{{ .Destination | safeURL }}'
+  src="{{ $dest | safeURL }}"
   alt="{{ .Text }}"
+  {{- with .Title }} title="{{ . }}"{{ end }}
   loading="lazy"
   decoding="async"
   class="full-width"
 />
 </a>
-

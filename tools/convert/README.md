@@ -65,7 +65,9 @@ neither a migrating post nor an inventoried upload.
 ```
 OUT/content/posts/<slug>.md                    front matter and Markdown body
 OUT/static/wp-content/uploads/YYYY/MM/<file>   originals and inventoried size variants
+OUT/tag-mapping.md                             the tag mapping as a page to review
 OUT/tag-mapping.tsv                            every old category and tag -> new tag, with the rule applied
+OUT/term-table.tsv                             the same mapping, in the form the redirect map generator reads
 OUT/post-tags.tsv                              each post's old terms and new tags
 OUT/conversion-report.json                     counts, per-file status and checksums, link lists
 ```
@@ -122,7 +124,10 @@ Files on the metadata list are copied with their metadata segments removed
   line:** an ordinary link.
 - **Links:** tracking-redirect links are decoded to their target; links to the
   old site's uploads and posts become root-relative; external `http://` links
-  are left as they are and listed in the report. No host is contacted.
+  are upgraded to `https://` only if they are listed in `https_upgrades` in
+  `rules.py`; the rest are left as they are and listed in the report.
+  `convert.py` contacts no host. `probe_https.py` is the separate step that
+  asks each host and prints which links answered 200 over https.
   Links to the old GitHub account's repositories point at the new account, for
   the repositories listed in `rules.py`. A link label that is the URL itself
   is rewritten with it; any other label is the author's text and stays.
@@ -133,10 +138,11 @@ Files on the metadata list are copied with their metadata segments removed
 
 The converted Markdown relies on these, none of which this folder changes:
 
-- The `img` shortcode accepts `src`, `alt`, `title`, `width` (only `300px`),
-  `caption` and `link`. `caption` holds inline Markdown and must go through
-  `markdownify` (two captions contain a link or a line break). `link` is the
-  click-to-enlarge target. With no `width` the image shows at its natural size.
+- The `img` shortcode accepts `src`, `alt`, `title`, `width`, `caption` and
+  `link`. The converter writes `width="300px"` for a thumbnail and
+  `width="auto"` (the image's own size) for every other shortcode image.
+  `caption` holds inline Markdown (two captions contain a link or a line
+  break). `link` is the click-to-enlarge target.
 - The Markdown image render hook leaves a destination starting with `/` alone.
 - The site CSS defines `.text-red` and `.underline`.
 - `unsafe = true` stays on for Markdown, and heading attributes (`{#id}`) stay

@@ -12,6 +12,8 @@
       {{ if ne .Section "pages" }}
       <div class="post-date">
         <span class="g time">{{.Date.Format "January 2, 2006"}} </span> &#8729;
+        {{- /* Posts moved from the old blog carry `migrated: true`. */}}
+        {{ if .Params.migrated }}<span class="origin-note">Originally published on consentfactory.com</span> &#8729;{{ end }}
         {{ $taxonomy := "tags" }} {{ with .Param $taxonomy }}
         {{ range $index, $tag := . }} {{ with $.Site.GetPage (printf "/%s/%s"
         $taxonomy $tag) -}}
