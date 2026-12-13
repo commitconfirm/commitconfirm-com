@@ -1,0 +1,25 @@
+# Cloudflare Worker that serves the built site as static assets. There is no
+# Worker script: every request is answered from public/. See docs/hosting.md.
+
+# Must match the name of the Worker in the Cloudflare dashboard.
+name = "commitconfirm-com"
+
+# Set to the date of the move. Only matters for Worker code, of which there is none.
+compatibility_date = "2026-12-13"
+
+# The production workers.dev hostname is off: only the apex serves the site.
+workers_dev = false
+
+# Branch previews are served on workers.dev preview hostnames, which Cloudflare
+# marks "X-Robots-Tag: noindex".
+preview_urls = true
+
+# Required for `wrangler preview`. Empty because there is nothing to override.
+previews = { }
+
+[assets]
+directory = "./public"
+# Serve the nearest 404.html with status 404 for unknown paths.
+not_found_handling = "404-page"
+# /posts/foo redirects to /posts/foo/ (307), as Hugo's URLs expect.
+html_handling = "auto-trailing-slash"
