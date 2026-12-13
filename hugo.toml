@@ -41,9 +41,9 @@ theme = ["hugo-admonitions"]
     [menu.main.params]
       newtab = true
   [[menu.main]]
-    identifier = "Spotifort"
-    name = "Spotifort"
-    url = "https://spotifort.com/"
+    identifier = "Fortcast"
+    name = "Fortcast"
+    url = "https://fortcast.app/"
     weight = -90
     [menu.main.params]
       newtab = true

@@ -2,7 +2,7 @@
 
 My name is Jimmy Taylor. This is my technical blog, although I had another one as well, [consentfactory.com](https://www.consentfactory.com), but all that content has moved over here. 
 
-I also built [Spotifort](https://spotifort.com/), a free, open-source tool that tells you who to see at Treefort Music Fest based on the artists you already like.
+I also built [Fortcast](https://fortcast.app/), a free, open-source tool that tells you who to see at Treefort Music Fest based on the artists you already like.
 
 > **Disclaimer**:
 > 
