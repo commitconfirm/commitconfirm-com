@@ -11,15 +11,14 @@ set -euo pipefail
 
 # The pinned Hugo version. Changing it means changing the three checksums
 # below, taken from hugo_<version>_checksums.txt on the Hugo release page.
-HUGO_VERSION=0.147.2
+HUGO_VERSION=0.172.1
 
-# The theme compiles SCSS with LibSass (toCSS), which only the extended
-# edition includes. Dart Sass is not needed at this version.
-HUGO_EDITION=extended
-
-HUGO_SHA256_LINUX_AMD64=7421af4652884079cde6ddf3c4b9484f24799780789a84d41a673b477cfb8c8a
-HUGO_SHA256_LINUX_ARM64=1f788c5dd4260bb3ecebd3da5d3e6a0680bb5e888fe558ce4a4f5e137e6977a0
-HUGO_SHA256_DARWIN_UNIVERSAL=3e57ab44b6cf090f14758521244ee0f7c60ae96a617072267b1a3fc12b2def91
+# The standard edition: the site has no Sass, so nothing else is installed.
+# Linux releases are .tar.gz archives; the macOS release is a .pkg installer,
+# which is unpacked here and never installed.
+HUGO_SHA256_LINUX_AMD64=13d36715c8ec7a9996fa7a7e37cc16e21d7199f044aabb4a8a3cc139d860f37f
+HUGO_SHA256_LINUX_ARM64=ac7b3ee7428ac10ad8361d1b4799885808c407e0090fb315fd01023bfe20ad29
+HUGO_SHA256_DARWIN_UNIVERSAL=58ff71b740d8ae13c20c20e7626268c3d8c5bcd90fa6bd77efbdef7df2e31e1c
 
 # Dates are rendered in the build time zone; fix it so every build agrees.
 export TZ=UTC
@@ -27,7 +26,7 @@ export TZ=UTC
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 tools_dir="${PWD}/.build-tools"
-hugo_dir="${tools_dir}/hugo-${HUGO_EDITION}-${HUGO_VERSION}"
+hugo_dir="${tools_dir}/hugo-${HUGO_VERSION}"
 hugo_bin="${hugo_dir}/hugo"
 
 sha256_of() {
@@ -39,18 +38,21 @@ sha256_of() {
 }
 
 install_hugo() {
-  local platform expected
+  local platform extension expected
   case "$(uname -s)-$(uname -m)" in
     Linux-x86_64)
       platform=linux-amd64
+      extension=tar.gz
       expected="${HUGO_SHA256_LINUX_AMD64}"
       ;;
     Linux-aarch64 | Linux-arm64)
       platform=linux-arm64
+      extension=tar.gz
       expected="${HUGO_SHA256_LINUX_ARM64}"
       ;;
     Darwin-*)
       platform=darwin-universal
+      extension=pkg
       expected="${HUGO_SHA256_DARWIN_UNIVERSAL}"
       ;;
     *)
@@ -59,12 +61,12 @@ install_hugo() {
       ;;
   esac
 
-  local archive="hugo_${HUGO_EDITION}_${HUGO_VERSION}_${platform}.tar.gz"
+  local archive="hugo_${HUGO_VERSION}_${platform}.${extension}"
   local url="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/${archive}"
   local download_dir
   download_dir="$(mktemp -d)"
 
-  echo "Installing Hugo ${HUGO_EDITION} ${HUGO_VERSION} (${platform})..."
+  echo "Installing Hugo ${HUGO_VERSION} (${platform})..."
   curl -sSfL --retry 3 -o "${download_dir}/${archive}" "${url}"
 
   local actual
@@ -78,7 +80,14 @@ install_hugo() {
   fi
 
   mkdir -p "${hugo_dir}"
-  tar -C "${hugo_dir}" -xzf "${download_dir}/${archive}" hugo
+  if [[ "${extension}" == pkg ]]; then
+    # Unpack the installer's payload without installing anything.
+    pkgutil --expand-full "${download_dir}/${archive}" "${download_dir}/pkg"
+    cp "${download_dir}/pkg/Payload/hugo" "${hugo_bin}"
+    chmod +x "${hugo_bin}"
+  else
+    tar -C "${hugo_dir}" -xzf "${download_dir}/${archive}" hugo
+  fi
   rm -rf "${download_dir}"
 }
 
@@ -88,7 +97,7 @@ fi
 
 echo "Hugo: $("${hugo_bin}" version)"
 
-# The themes are git submodules. Skipped when building from a source archive.
+# The admonitions module is a git submodule. Skipped when building from a source archive.
 if [[ -f .gitmodules ]] && git rev-parse --git-dir > /dev/null 2>&1; then
   echo "Fetching git submodules..."
   git submodule update --init --recursive

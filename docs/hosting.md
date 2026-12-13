@@ -10,7 +10,7 @@ The decision behind this setup is in [ADR 0001](adr/0001-workers-static-assets.m
 
 | What | Where |
 |---|---|
-| Site generator | Hugo, extended edition, version pinned in `build.sh` |
+| Site generator | Hugo, standard edition, version pinned in `build.sh` |
 | Build | `./build.sh`, which writes the site to `public/` |
 | Serving | A Cloudflare Worker with static assets only (no Worker code), configured in `wrangler.toml` |
 | Deploys | Cloudflare Workers Builds, on every push to `main` |
@@ -24,7 +24,7 @@ The decision behind this setup is in [ADR 0001](adr/0001-workers-static-assets.m
 It does four things:
 
 1. Downloads the pinned Hugo release into `.build-tools/` and verifies its SHA-256 checksum. The download is skipped when that version is already there.
-2. Fetches the theme submodules (`git submodule update --init --recursive`).
+2. Fetches the one git submodule, the `hugo-admonitions` module (`git submodule update --init --recursive`).
 3. Deletes `public/`.
 4. Runs `hugo`, passing on any arguments it was given.
 
@@ -39,7 +39,17 @@ It runs on Linux (x86-64 and arm64) and macOS, and needs `bash`, `curl`, `tar`, 
 
 Edit `HUGO_VERSION` at the top of `build.sh` and replace the three checksums below it with the values from `hugo_<version>_checksums.txt` on the Hugo release page. No Hugo version is set anywhere else: not in the Cloudflare dashboard and not in the workflow.
 
-The extended edition is needed because the theme compiles SCSS with Hugo's built-in LibSass. Dart Sass is not installed and is not needed at the pinned version. If the theme stops using SCSS, set `HUGO_EDITION` to the standard archive's name and update the checksums.
+The standard edition is enough: the site's stylesheet is plain CSS and `hugo-admonitions` ships compiled CSS, so nothing needs Sass. (Hugo dropped its built-in LibSass and the separate extended edition in v0.170.0.) Linux releases are `.tar.gz` archives; the macOS release is a `.pkg` installer, which `build.sh` unpacks with `pkgutil` and does not install.
+
+### Templates, styles and the font
+
+There is no theme. The templates are in `layouts/`; they came from the `maverick` theme, whose MIT licence is kept as `LICENSE-maverick`.
+
+- **Styles:** `assets/css/styles.css` and `assets/css/syntax.css` are joined, minified and fingerprinted into one linked file. Pages carry no `<style>` blocks and no `style=` attributes.
+- **Syntax highlighting:** by classes (`noClasses = false` in `hugo.toml`). `assets/css/syntax.css` is generated and must be regenerated if `markup.highlight.style` changes: `.build-tools/hugo-<version>/hugo gen chromastyles --style=monokailight`, keeping the comment at the top of the file.
+- **Font:** Bricolage Grotesque is served from `static/fonts/bricolage-grotesque/`, which also holds its licence and a README recording where the file came from.
+- **`img` shortcode:** `width` must be one of the percentages listed in `layouts/_shortcodes/img.html`, each of which has a class in `styles.css`; any other value fails the build.
+- **Admonitions:** `themes/hugo-admonitions` is pinned at a release tag and links its own fingerprinted stylesheet from the page body.
 
 ## Serving
 

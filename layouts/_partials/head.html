@@ -1,0 +1,84 @@
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="author" content="{{ .Site.Params.author }}">
+    <title>{{ if eq .IsHome true }}{{ .Site.Title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}</title>
+    <meta name="description" content="{{ if ne .Description "" }}{{ .Description }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+    {{ partial "opengraph.html" . }}
+    {{ partial "schema.html" . }}
+    <link rel="canonical" href="{{ .Permalink }}">
+    <link rel="icon" type="image/png" href="/favicon.ico">
+    {{ with .Site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }}" href="{{ .Permalink }}">{{ end }}
+    {{ with .Site.Home.OutputFormats.Get "json" }}<link rel="alternate" type="application/feed+json" title="{{ $.Site.Title }}" href="{{ .Permalink }}">{{ end }}
+    {{ $styles := slice (resources.Get "css/styles.css") (resources.Get "css/syntax.css") | resources.Concat "css/site.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $styles.RelPermalink }}">
+  
+    {{ if .IsHome -}}
+  <script type="application/ld+json">
+  {
+      "@context": "http://schema.org",
+      "@type": "WebSite",
+      "name": "{{ .Site.Title }}",
+      "url": "{{ .Site.BaseURL }}",
+      "description": "{{ .Site.Params.description }}",
+      "thumbnailUrl": "{{ .Site.Params.Logo | absURL }}",
+      "license": "{{ .Site.Params.Copyright }}"
+  }
+  </script>
+  {{ else if .IsPage }}
+  {{ $author :=  or (.Params.author) (.Site.Params.author) }}
+  {{ $org_name :=  .Site.Title }}
+  <script type="application/ld+json">
+  {
+      "@context": "http://schema.org",
+      "@type": "BlogPosting",
+      "articleSection": "{{ .Section }}",
+      "name": "{{ .Title | safeJS }}",
+      "headline": "{{ .Title | safeJS }}",
+      "alternativeHeadline": "{{ .Params.lead }}",
+      "description": "{{ if .Description }}{{ .Description | safeJS }}{{ else }}{{if .IsPage}}{{ .Summary  }}{{ end }}{{ end }}",
+      "inLanguage": {{ .Site.Language.Locale | default "en-us" }},
+      "isFamilyFriendly": "true",
+      "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "{{ .Permalink }}"
+      },
+      "author" : {
+          "@type": "Person",
+          "name": "{{ $author }}"
+      },
+      "creator" : {
+          "@type": "Person",
+          "name": "{{ $author }}"
+      },
+      "accountablePerson" : {
+          "@type": "Person",
+          "name": "{{ $author }}"
+      },
+      "copyrightHolder" : "{{ $org_name }}",
+      "copyrightYear" : "{{ .Date.Format "2006" }}",
+      "dateCreated": "{{ .Date.Format "2006-01-02T15:04:05.00Z" | safeHTML }}",
+      "datePublished": "{{ .PublishDate.Format "2006-01-02T15:04:05.00Z" | safeHTML }}",
+      "dateModified": "{{ .Lastmod.Format "2006-01-02T15:04:05.00Z" | safeHTML }}",
+      "publisher":{
+          "@type":"Organization",
+          "name": {{ $org_name }},
+          "url": {{ .Site.BaseURL }},
+          "logo": {
+              "@type": "ImageObject",
+              "url": "{{ .Site.Params.logo | absURL }}",
+              "width":"32",
+              "height":"32"
+          }
+      },
+      "image": {{ if .Params.images }}[{{ range $i, $e := .Params.images }}{{ if $i }}, {{ end }}{{ $e | absURL }}{{ end }}]{{ else}}{{.Site.Params.logo | absURL }}{{ end }},
+      "url" : "{{ .Permalink }}",
+      "wordCount" : "{{ .WordCount }}",
+      "genre" : [ {{ range $index, $tag := .Params.tags }}{{ if $index }}, {{ end }}"{{ $tag }}" {{ end }}],
+      "keywords" : [ {{ range $index, $tag := .Params.tags }}{{ if $index }}, {{ end }}"{{ $tag }}" {{ end }}]
+  }
+  </script>
+  {{ end }}
+  
+  </head>
