@@ -10,8 +10,9 @@ are produced by running it; they are not stored here.
 ## Never commit
 
 - **The export folder, or anything copied from it.** The WordPress export file
-  holds commenter email addresses and IP addresses. The script reads post
-  content and terms from it and never reads comments, but the file itself must
+  holds commenter email addresses and IP addresses. `convert.py` reads post
+  content and terms from it and never reads comments; `comments.py` reads
+  comments but never their email, IP or URL fields. The file itself must
   stay off this public repository and off any outside service.
 - **The private media decisions file and its reasons.** `rules.py` carries only
   bare file names (drop, replace, strip metadata). Why each file is on a list
@@ -148,6 +149,48 @@ The converted Markdown relies on these, none of which this folder changes:
 - `unsafe = true` stays on for Markdown, and heading attributes (`{#id}`) stay
   enabled (Hugo's default).
 
+## Legacy comments (`comments.py`)
+
+Writes `data/legacy_comments.json`, the one file from the export's comments
+that is committed and published. The `legacy-comments.html` partial draws it
+as a closed, read-only list under each migrated post.
+
+```sh
+python3 tools/convert/comments.py ~/export          # writes data/legacy_comments.json, prints the review report
+```
+
+Per migrated post slug, each comment holds only `id`, `parent`, `name`, `date`,
+`text` and `author`.
+
+- **Kept:** approved comments of type comment, on a post that migrated, that
+  Akismet checked and passed, plus the post author's own replies (marked
+  `author: true`).
+- **Left out, with nothing of them written:** pingbacks and trackbacks;
+  pending, spam and trashed comments; comments on items that did not migrate;
+  approved comments that carry no Akismet "not spam" verdict (on this export
+  those are all spam that arrived around the filter); ids listed in `DROP_IDS`
+  at the top of the script, which is where a removal request goes.
+- **Name:** the first word of the display name. Never the email, URL or IP.
+- **Text:** plain text. Links keep their label only; `<em>` and `<del>` become
+  `*` and `~~` marks; entities are decoded once; URL schemes (`https://`) are
+  removed, so the text holds addresses as words, not links. Any other HTML
+  element stops the run.
+- **Masked and reported:** an email address, a phone number or a public IP
+  address typed into a comment is replaced with a marker such as
+  `[email removed]`. A private-range address (RFC 1918, loopback) is kept and
+  reported.
+- **Threading:** `parent` is the id of the comment replied to, or 0. A reply
+  whose parent is not published becomes a top-level comment.
+
+The report printed at the end gives the counts, the comments per post, the
+names as they will appear and the comments to look at. It quotes no comment
+text. Paste it into the pull request that changes the data file; the owner
+reviews the file there.
+
+`tests/test_comments.py` runs in CI and fails if the committed file contains
+an email address, a public IPv4 or any IPv6 address, a phone number or the
+string `http`.
+
 ## The verifier
 
 `verify.py` re-reads the export and checks the converter's output against it.
@@ -179,7 +222,8 @@ Notes on how points are read:
   quotes, dashes and ellipses folded back to plain ones, because Hugo's
   renderer makes those substitutions and the link template adds whitespace
   inside links. The inlined gist and its link are left out, as the checklist
-  says.
+  says, and so is the legacy comments block under the post (its text and its
+  ids are not the post's).
 - **Point 3** does not count the link that wraps an image in its own file (the
   theme redraws it), and counts each embed (iframe, gist, bare URL) as one link.
 - **Point 5** requires a file on the replace list to *differ* from the export's

@@ -129,7 +129,8 @@ class TextExtractor(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if attrs.get("id"):
+        # An id inside a skipped element is not the post's: it cannot satisfy a fragment.
+        if attrs.get("id") and not self.skipping and not self.skip(tag, attrs):
             self.ids.add(attrs["id"])
         if tag in ("br", "img", "hr", "meta", "link", "input"):
             self.parts.append(" ")
@@ -155,6 +156,16 @@ class TextExtractor(HTMLParser):
 
     def text(self):
         return "".join(self.parts)
+
+
+def skipped_in_page(tag, attrs, inline_gists=()):
+    """True for the parts of a built post page that are not the post's text:
+    the inlined gist with its link, and the legacy comments block that the
+    template draws under the post (its text and ids belong to commenters)."""
+    classes = attrs.get("class", "") or ""
+    return ((tag == "a" and (attrs.get("href", "") or "").startswith("https://gist.github.com/"))
+            or (tag == "code" and "language-" in classes and classes.replace("language-", "") in inline_gists)
+            or (tag == "section" and "legacy-comments" in classes.split()))
 
 
 TYPOGRAPHY = {
@@ -599,10 +610,7 @@ def verify(export, out, rules=DEFAULT, public=None, hugo_log=None, supplements=N
             else:
                 with open(page_path, encoding="utf-8", errors="replace") as handle:
                     page = handle.read()
-                extractor = TextExtractor(lambda tag, attrs: (
-                    (tag == "a" and attrs.get("href", "").startswith("https://gist.github.com/"))
-                    or (tag == "code" and attrs.get("class", "").replace("language-", "") in inline_gists
-                        and "language-" in attrs.get("class", ""))))
+                extractor = TextExtractor(lambda tag, attrs: skipped_in_page(tag, attrs, inline_gists))
                 extractor.feed(page)
                 problems += ["#%s has no matching id in the built page" % f
                              for f in fragments if f not in extractor.ids]
