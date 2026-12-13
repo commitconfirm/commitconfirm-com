@@ -92,6 +92,12 @@ of its inventoried size variants.
 - A missing replacement stops the run and names every missing file.
 - A replacement identical to the export's file is refused.
 - A replacement variant must have the pixel size its file name states.
+- No byte copy of a dropped file, a file awaiting edits, or any size variant of
+  either (inventoried or not) is ever written, under any flag: each file is
+  checked against the export before it is written, and the finished `static/`
+  tree is scanned again. The verifier repeats the scan (point 5).
+- Only inventoried paths are published. Replacement files for variants the
+  inventory does not list are ignored, as the export's own copies are.
 - `--skip-missing-overrides` converts anyway and **leaves those files out**
   (they are never copied unedited). The verifier then reports them as failures,
   which is the intended reminder.

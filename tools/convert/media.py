@@ -43,6 +43,40 @@ def image_size(data):
     return None
 
 
+def withheld_hashes(uploads, originals):
+    """SHA-256 of every file in the export that is one of `originals` (paths
+    under uploads/) or any size variant of one, inventoried or not."""
+    import hashlib
+    import os
+    hashes = {}
+    for original in originals:
+        folder = os.path.join(uploads, os.path.dirname(original))
+        if not os.path.isdir(folder):
+            continue
+        for name in sorted(os.listdir(folder)):
+            rel = os.path.dirname(original) + "/" + name
+            if original_name(rel) == original:
+                with open(os.path.join(folder, name), "rb") as handle:
+                    hashes[hashlib.sha256(handle.read()).hexdigest()] = rel
+    return hashes
+
+
+def find_withheld(tree, hashes):
+    """Files anywhere under `tree` whose bytes are one of the withheld files.
+    Returns [(path relative to tree, export path it is a copy of)]."""
+    import hashlib
+    import os
+    found = []
+    for root, _, names in os.walk(tree):
+        for name in sorted(names):
+            path = os.path.join(root, name)
+            with open(path, "rb") as handle:
+                digest = hashlib.sha256(handle.read()).hexdigest()
+            if digest in hashes:
+                found.append((os.path.relpath(path, tree).replace(os.sep, "/"), hashes[digest]))
+    return sorted(found)
+
+
 def strip_jpeg_metadata(data):
     """Return the JPEG without its metadata segments.
 

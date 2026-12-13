@@ -629,6 +629,19 @@ def verify(export, out, rules=DEFAULT, public=None, hugo_log=None, supplements=N
                             got_text[max(0, start + offset - 30):start + offset + 40] if start != -1
                             else "(the post's opening words are not on the page)")])
 
+    # No byte copy of a dropped or to-be-edited file, or of any of their size
+    # variants (inventoried or not), may sit anywhere in the output.
+    withheld = media.withheld_hashes(os.path.join(export, "uploads"), rules.media_drop | rules.media_override)
+    leaks = ["%s in the converted static/ tree is the export's unedited %s" % pair
+             for pair in media.find_withheld(static, withheld)]
+    if public:
+        leaks += ["%s in the built site is the export's unedited %s" % pair
+                  for pair in media.find_withheld(public, withheld)]
+    if leaks:
+        results.record(5, "(media tree)", leaks)
+    results.note(5, "no file in the output is a byte copy of a dropped or to-be-edited export file: %s" % (
+        "FAILED" if leaks else "confirmed"))
+
     if not public:
         why = "needs a built site; pass --public DIR"
         results.skip(2, why)

@@ -310,7 +310,11 @@ def plan_media(export, inventory, rules, overrides, supplements, hotlinked_used)
     return files, missing
 
 
-def write_media(files, export, out):
+def write_media(files, export, out, rules):
+    # The export's own copies of the files that must not be published as they
+    # are: the dropped files, the files awaiting edits, and every size variant
+    # of either, whether inventoried or not.
+    withheld = media.withheld_hashes(os.path.join(export, "uploads"), rules.media_drop | rules.media_override)
     for entry in files:
         if entry["source"] is None:
             continue
@@ -326,6 +330,9 @@ def write_media(files, export, out):
             if expected and media.image_size(data) != expected:
                 raise ConversionError("override variant %s is %s, its name says %s" % (
                     entry["rel"], media.image_size(data), expected))
+        if sha256(data) in withheld:
+            raise ConversionError("refusing to write %s: its content is the export's unedited %s" % (
+                entry["rel"], withheld[sha256(data)]))
         target = os.path.join(out, "static", "wp-content", "uploads", entry["rel"])
         os.makedirs(os.path.dirname(target), exist_ok=True)
         with open(target, "wb") as handle:
@@ -386,7 +393,15 @@ def convert(export, out, rules=DEFAULT, overrides=None, supplements=None,
     for slug, document in documents.items():
         with open(os.path.join(posts_dir, slug + ".md"), "w", encoding="utf-8", newline="\n") as handle:
             handle.write(document)
-    write_media(files, export, out)
+    write_media(files, export, out, rules)
+    # Last line of defence, whatever flags were given: nothing under static/
+    # may be a byte copy of a withheld file.
+    leaked = media.find_withheld(os.path.join(out, "static"), media.withheld_hashes(
+        os.path.join(export, "uploads"), rules.media_drop | rules.media_override))
+    if leaked:
+        shutil.rmtree(os.path.join(out, "static"))
+        raise ConversionError("unedited files reached the output (static/ was removed):\n  " + "\n  ".join(
+            "%s is the export's %s" % pair for pair in leaked))
 
     with open(os.path.join(out, "tag-mapping.tsv"), "w", encoding="utf-8", newline="\n") as handle:
         handle.write(tagmod.table_tsv(rows))

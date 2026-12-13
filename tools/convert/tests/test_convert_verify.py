@@ -140,6 +140,41 @@ class EndToEnd(unittest.TestCase):
             conv.convert(self.export, os.path.join(self.tmp.name, "out5"), RULES, overrides=self.overrides,
                          supplements=self.supplements)
 
+    def test_no_unedited_variant_is_written_under_any_flag(self):
+        # The export holds more variants of the edited image than the inventory lists.
+        extra = fixtures.png(150, 150, b"secret")
+        fixtures.write(os.path.join(self.export, "uploads/2020/01/edit-150x150.png"), extra)
+        fixtures.write(os.path.join(self.overrides, "2020/01/edit-150x150.png"), fixtures.png(150, 150, b"redacted"))
+        runs = {
+            "overrides": dict(overrides=self.overrides),
+            "overrides, skip flag": dict(overrides=self.overrides, skip_missing_overrides=True),
+            "no overrides, skip flag": dict(skip_missing_overrides=True),
+            "empty overrides folder, skip flag": dict(overrides=os.path.join(self.tmp.name, "none"),
+                                                      skip_missing_overrides=True),
+        }
+        unedited = {data for rel, (_, data) in fixtures.UPLOADS.items() if "/edit" in rel or "/dropped" in rel} | {extra}
+        for label, options in runs.items():
+            out = os.path.join(self.tmp.name, "any-" + label.replace(" ", "-").replace(",", ""))
+            conv.convert(self.export, out, RULES, supplements=self.supplements, force=True, **options)
+            written = {}
+            for root, _, names in os.walk(out):
+                for name in names:
+                    with open(os.path.join(root, name), "rb") as handle:
+                        written[name] = handle.read()
+            self.assertFalse(unedited & set(written.values()), label)
+            self.assertNotIn("edit-150x150.png", written, label)       # not inventoried: never published
+            self.assertNotIn("dropped.jpg", written, label)
+
+    def test_override_that_is_another_unedited_export_file_is_refused(self):
+        # Same pixel size as the name says, different bytes from its namesake, but still an unedited export file.
+        fixtures.write(os.path.join(self.export, "uploads/2020/01/edit-600x400.png"), fixtures.png(300, 200, b"secret3"))
+        fixtures.write(os.path.join(self.overrides, "2020/01/edit-300x200.png"), fixtures.png(300, 200, b"secret3"))
+        out = os.path.join(self.tmp.name, "out7")
+        with self.assertRaises(ConversionError) as caught:
+            conv.convert(self.export, out, RULES, overrides=self.overrides, supplements=self.supplements)
+        self.assertIn("edit-600x400.png", str(caught.exception))
+        self.assertFalse(os.path.exists(os.path.join(out, "static/wp-content/uploads/2020/01/edit-300x200.png")))
+
     def test_non_empty_output_needs_force(self):
         with self.assertRaises(ConversionError):
             conv.convert(self.export, self.out, RULES, overrides=self.overrides, supplements=self.supplements)
@@ -231,8 +266,24 @@ class EndToEnd(unittest.TestCase):
         fixtures.write(os.path.join(base, "photo.jpg"), b"changed")
         shutil.copy(os.path.join(self.export, "uploads/2020/01/edit.png"), os.path.join(base, "edit.png"))
         problems = self.failures(self.verify(), 5)
-        self.assertEqual(len(problems), 3)
+        self.assertEqual(len(problems), 4)               # the unedited file is caught by the post and by the tree scan
         self.assertTrue(any("must be an edited replacement" in p for p in problems))
+        self.assertTrue(any("is the export's unedited 2020/01/edit.png" in p for p in problems))
+
+    def test_point_5_catches_an_unedited_file_anywhere_in_the_output(self):
+        fixtures.write(os.path.join(self.export, "uploads/2020/01/edit-150x150.png"), fixtures.png(150, 150, b"secret"))
+        self.assertIn("confirmed", self.verify().points[5]["notes"][0])
+        # An uninventoried variant of an edited image, and a dropped photo under another name.
+        shutil.copy(os.path.join(self.export, "uploads/2020/01/edit-150x150.png"),
+                    self.path("static", "wp-content", "uploads", "2020", "01", "edit-150x150.png"))
+        shutil.copy(os.path.join(self.export, "uploads/2020/01/dropped.jpg"), self.path("static", "renamed.jpg"))
+        results = self.verify()
+        problems = [p for s, p in results.points[5]["failures"] if s == "(media tree)"]
+        self.assertEqual(len(problems), 2)
+        self.assertIn("FAILED", results.points[5]["notes"][0])
+        public, log = self.build_public()                      # the copies are carried into the build
+        problems = [p for s, p in self.verify(public=public, hugo_log=log).points[5]["failures"] if s == "(media tree)"]
+        self.assertEqual(len(problems), 4)
 
     def test_point_6_catches_each_forbidden_string(self):
         self.edit_post("Opening line", 'Opening https://www.old.example/x track.example [caption lang:ps decode:true '
