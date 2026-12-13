@@ -188,6 +188,13 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(self.report["tracking_links_decoded"], 1)
         self.assertEqual(self.report["external_http_hosts"], ["plain.example.com"])
         self.assertEqual(json.loads(self.read("conversion-report.json"))["posts"], 3)
+        self.assertEqual(self.read("term-table.tsv").split("\n")[:3],
+                         ["taxonomy\tslug\ttag", "category\tnetworking\tnetworking", "category\tquick-notes\t"])
+        page = self.read("tag-mapping.md")
+        self.assertIn("| vlans (`vlans`) | tag | 1 | `vlan` |", page)
+        self.assertIn("| Unused (`unused`) | category | 0 | dropped |", page)
+        self.assertIn("- `vlans` into `vlan` (kept as `vlan`)", page)
+        self.assertIn("- `/untagged-post/`: `meta`", page)
 
     def test_posts_tsv_must_agree_with_the_export(self):
         fixtures.write(os.path.join(self.export, "public-inventory", "posts.tsv"), "id\tslug\n1\tmain-post\n")

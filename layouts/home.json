@@ -11,7 +11,8 @@
     "url": "{{ .Site.BaseURL }}"
   },
   "items": [
-    {{ $list := (where .Site.RegularPages "Section" "posts") }}
+    {{ $posts := (where .Site.RegularPages "Section" "posts") }}
+    {{ $list := $posts | complement (where $posts "Params.migrated" true) }}
     {{ $len := (len $list) }}
 
     {{ range $index, $element := $list }}

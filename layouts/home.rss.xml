@@ -11,7 +11,9 @@
     <generator>Hugo - gohugo.io</generator>
     <docs>http://cyber.harvard.edu/rss/rss.html</docs>
     <atom:link href="{{ (.OutputFormats.Get "rss").Permalink }}" rel="self" type="application/rss+xml"/>
-    {{ range where .Site.RegularPages "Section" "posts" }}
+    {{- /* Posts moved from the old blog (`migrated: true`) stay out of the feed. */}}
+    {{ $posts := where .Site.RegularPages "Section" "posts" }}
+    {{ range $posts | complement (where $posts "Params.migrated" true) }}
     <item>
       <title>{{ .Title }}</title>
       <link>{{ .Permalink }}</link>

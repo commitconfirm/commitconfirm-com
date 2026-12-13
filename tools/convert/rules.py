@@ -29,6 +29,10 @@ class Rules:
     # Gist id -> {"owner", "file", "mode": "inline"|"link", "lang"}.
     gists: dict = field(default_factory=dict)
 
+    # External http:// links whose https:// form answered 200 when probed
+    # (probe_https.py). Only these are upgraded; the rest stay as written.
+    https_upgrades: frozenset = frozenset()
+
     # GitHub account rename: links to old_owner/<repo> point at new_owner/<repo>
     # for the repositories checked to exist there. Others are left and listed.
     github_old_owner: str = ""
@@ -81,6 +85,23 @@ DEFAULT = Rules(
             "mode": "link", "lang": "",
         },
     },
+    # Probed 2026-12-13 with probe_https.py: 14 of 26 links answered 200.
+    https_upgrades=frozenset({
+        "http://freakonomics.com/2014/06/05/failure-is-your-friend-a-new-freakonomics-radio-podcast/",
+        "http://lmgtfy.com/?q=iis+arr+reverse+proxy+how+to",
+        "http://manpages.ubuntu.com/manpages/bionic/man1/dpkg-buildpackage.1.html",
+        "http://sccmentor.com/2014/09/06/installing-a-remote-software-update-point-on-sccm-2012-r2/",
+        "http://technet.microsoft.com/en-us/library/cc424952(v=office.15).aspx",
+        "http://technet.microsoft.com/en-us/library/ff607534(v=office.15).aspx",
+        "http://technet.microsoft.com/en-us/library/gg398194.aspx",
+        "http://technet.microsoft.com/en-us/library/gg398682.aspx",
+        "http://toddklindt.com/blog/default.aspx",
+        "http://www.amazon.com/Professional-SharePoint-Administration-Shane-Young/dp/1118495810",
+        "http://www.audiocodes.com/ip-phone-manager",
+        "http://www.haproxy.org/",
+        "http://www.linuxfromscratch.org/blfs/view/svn/basicnet/wireshark.html",
+        "http://www.tech-coffee.net/replica-is-inconsistent-in-dpm-2012r2/",
+    }),
     github_old_owner="consentfactory",
     github_new_owner="commitconfirm",
     # Each checked with `gh api repos/commitconfirm/<repo>` on 2026-12-13.

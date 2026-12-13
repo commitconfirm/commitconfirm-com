@@ -1,12 +1,31 @@
-{{- /* The width must be one of the .img-width-* classes in assets/css/styles.css. */ -}}
-{{- $widths := slice 10 20 25 30 40 50 60 70 75 80 90 100 -}}
-{{- $width := .Get "width" | default "100%" | strings.TrimSuffix "%" -}}
-{{- if not (in $widths (int $width)) -}}
-  {{- errorf "img shortcode: width %q is not one of %v (percent): %s" (.Get "width") $widths .Position -}}
+{{- /*
+  img: a centred figure.
+
+    src      image URL
+    alt      text alternative
+    title    optional tooltip
+    width    optional; one of the .img-width-* classes in assets/css/styles.css:
+             a percentage from the list below (default 100%), "300px" (a
+             thumbnail) or "auto" (the image's own size, never wider than the page)
+    caption  optional; inline Markdown
+    link     optional; URL the image links to (click to enlarge)
+*/ -}}
+{{- $percents := slice 10 20 25 30 40 50 60 70 75 80 90 100 -}}
+{{- $fixed := slice "300px" "auto" -}}
+{{- $width := .Get "width" | default "100%" -}}
+{{- $class := "" -}}
+{{- if in $fixed $width -}}
+  {{- $class = printf "img-width-%s" $width -}}
+{{- else if and (strings.HasSuffix $width "%") (in $percents (int (strings.TrimSuffix "%" $width))) -}}
+  {{- $class = printf "img-width-%s" (strings.TrimSuffix "%" $width) -}}
+{{- else -}}
+  {{- errorf "img shortcode: width %q is not one of %v (percent) or %v: %s" $width $percents $fixed .Position -}}
 {{- end -}}
 <figure class="figure-center">
-    <img src="{{ .Get "src" }}" alt="{{ .Get "alt" }}" class="img-width-{{ $width }}" />
+    {{ with .Get "link" }}<a href="{{ . }}">{{ end -}}
+    <img src="{{ .Get "src" }}" alt="{{ .Get "alt" }}"{{ with .Get "title" }} title="{{ . }}"{{ end }} class="{{ $class }}" />
+    {{- with .Get "link" }}</a>{{ end }}
     {{ with .Get "caption" }}
-      <figcaption><span class="figure-caption">{{ . }}</span></figcaption>
+      <figcaption><span class="figure-caption">{{ . | $.Page.RenderString (dict "display" "inline") }}</span></figcaption>
     {{ end }}
 </figure>
