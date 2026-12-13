@@ -1,4 +1,5 @@
-# Builds the site and checks its internal links. Checks only: this workflow
+# Builds the site and checks its internal links and that its pages comply with
+# the content security policy. Checks only: this workflow
 # never deploys and uses no secrets. Cloudflare Workers Builds deploys.
 name: Checks
 
@@ -33,6 +34,12 @@ jobs:
 
       - name: Build the site, treating Hugo warnings as errors
         run: ./build.sh --panicOnWarning
+
+      - name: Test the content security policy check
+        run: python3 scripts/check-html-policy.py --self-test
+
+      - name: Check the built pages against the content security policy
+        run: python3 scripts/check-html-policy.py
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

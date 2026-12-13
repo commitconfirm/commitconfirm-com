@@ -6,6 +6,8 @@
     font-style: normal;
     font-weight: 400;
     font-stretch: 100%;
+    /* Show text in the fallback font at once and swap when the file arrives. */
+    font-display: swap;
     src: url("/fonts/bricolage-grotesque/BricolageGrotesque-Regular.woff2") format("woff2");
 }
 

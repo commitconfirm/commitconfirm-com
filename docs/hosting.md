@@ -47,7 +47,7 @@ There is no theme. The templates are in `layouts/`; they came from the `maverick
 
 - **Styles:** `assets/css/styles.css` and `assets/css/syntax.css` are joined, minified and fingerprinted into one linked file. Pages carry no `<style>` blocks and no `style=` attributes.
 - **Syntax highlighting:** by classes (`noClasses = false` in `hugo.toml`). `assets/css/syntax.css` is generated and must be regenerated if `markup.highlight.style` changes: `.build-tools/hugo-<version>/hugo gen chromastyles --style=monokailight`, keeping the comment at the top of the file.
-- **Font:** Bricolage Grotesque is served from `static/fonts/bricolage-grotesque/`, which also holds its licence and a README recording where the file came from.
+- **Font:** Bricolage Grotesque is served from `static/fonts/bricolage-grotesque/`, which also holds its licence and a README recording where the file came from. Its `@font-face` rule sets `font-display: swap`, so text shows in the fallback font until the file arrives.
 - **`img` shortcode:** `width` must be one of the percentages listed in `layouts/_shortcodes/img.html`, each of which has a class in `styles.css`; any other value fails the build.
 - **Admonitions:** `themes/hugo-admonitions` is pinned at a release tag and links its own fingerprinted stylesheet from the page body.
 
@@ -70,8 +70,56 @@ Differences from Cloudflare Pages that a reader of old notes should know:
 
 - Trailing-slash redirects are 307 on Workers. Pages used 308.
 - Path matching is case-sensitive, as it was on Pages.
-- Workers does not add the three headers Pages added by default (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Access-Control-Allow-Origin: *`). Headers the site wants go in `static/_headers`. There is no `static/_headers` yet; it is added with the security header policy.
+- Workers does not add the three headers Pages added by default (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Access-Control-Allow-Origin: *`). Headers the site wants go in `static/_headers`; see [Response headers](#response-headers).
 - Pages inserted the Cloudflare Web Analytics script into every HTML page through a project setting. Workers has no such setting. See [Web Analytics](#web-analytics).
+
+### Response headers
+
+`static/_headers` sets the headers of every static asset response. Hugo copies it to `public/_headers`, which Workers reads and does not serve.
+
+| Header | Value | Why |
+|---|---|---|
+| `Content-Security-Policy` | see below | The page may load only what the site itself serves. |
+| `X-Content-Type-Options` | `nosniff` | The browser trusts the declared content type. |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | Other sites learn the origin, not the page. |
+| `X-Frame-Options` | `DENY` | No framing, for browsers that predate `frame-ancestors`. |
+| `Permissions-Policy` | sensors, camera, microphone, geolocation, payment, USB and Topics all off | The site uses none of them. |
+| `Cross-Origin-Opener-Policy` | `same-origin` | A window opened from another site cannot reach this one. |
+| `X-Robots-Tag` | `noindex`, on `workers.dev` hostnames only | Previews are never indexed. |
+
+Not sent, on purpose: `Access-Control-Allow-Origin` (Pages added a wildcard; nothing needs it), `Cross-Origin-Resource-Policy` and `Cross-Origin-Embedder-Policy` (they would break feed readers and old hotlinks), and `Strict-Transport-Security` (a zone setting; see [Zone settings](#zone-settings-for-commitconfirmcom)).
+
+The content security policy, one directive at a time:
+
+| Directive | Value | Effect |
+|---|---|---|
+| `default-src` | `'none'` | Anything not listed below is blocked: frames, media, plugins, workers. |
+| `script-src` | `https://static.cloudflareinsights.com` | Only the Cloudflare Web Analytics script. No inline script, no script from this site. JSON-LD blocks are data and are not affected. |
+| `style-src` | `'self'` | Linked stylesheets from this site. No `<style>` blocks, no `style=` attributes. |
+| `img-src` | `'self'` | Images from this site. No hotlinks, no `data:` images. |
+| `font-src` | `'self'` | The self-hosted font. |
+| `connect-src` | `'self' https://cloudflareinsights.com` | Where the Web Analytics script reports: this site's `/cdn-cgi/rum` when Cloudflare inserts the script, `cloudflareinsights.com` when the script tag is in the templates. |
+| `base-uri`, `form-action`, `frame-ancestors` | `'none'` | No `<base>`, no form submission, no framing. |
+| `upgrade-insecure-requests` | | An `http:` subresource is fetched over https. |
+
+Rules for changing it:
+
+- A page that breaks the policy still builds; the browser drops the offending part without a visible error. `scripts/check-html-policy.py` turns that into a failed check. Change the policy and the script together.
+- `script-src` names the host, not the script's path, because the script Cloudflare inserts is served from a versioned path below `beacon.min.js`.
+- The `hugo-admonitions` stylesheet contains one `data:` image, the open/close marker of a collapsible admonition. `img-src 'self'` blocks it, so collapsible admonitions are not available and the check fails on one. Using them means adding `data:` to `img-src`.
+- `_headers` allows 100 rules and 2,000 characters per line, and a header set twice by matching rules is joined with a comma.
+- `_headers` does not reach responses that Cloudflare produces before the Worker: the `www` redirect, the http-to-https redirect and `/cdn-cgi/` paths.
+
+Which responses carry the headers, as measured on a preview address on 2026-12-13:
+
+| Response | Headers |
+|---|---|
+| 200: pages, images, stylesheets, the font | all |
+| 307: trailing-slash redirects | all |
+| 404 with the site's 404 page | all |
+| 404 with the body `Not found` | none, apart from Cloudflare's own `X-Robots-Tag: noindex` on `workers.dev` |
+
+The last row is what a preview address answers for an unknown path when the request is not a browser navigation (no `Sec-Fetch-Mode: navigate` header), which includes a plain `curl`. Browsers get the 404 page. To see the 404 page with `curl`, add `-H 'Sec-Fetch-Mode: navigate'`.
 
 ### Hostnames
 
@@ -95,7 +143,8 @@ Every push to a branch other than `main` builds a preview, including `research/*
 
 1. `./build.sh --panicOnWarning`.
 2. `npx wrangler deploy --dry-run`, which validates `wrangler.toml` without credentials.
-3. `./scripts/check-links.sh`: lychee, offline, over `public/`. It checks relative links, root-relative links, fragments, and absolute links to `https://commitconfirm.com`, which it maps back onto `public/`. Links to other sites are not checked.
+3. `scripts/check-html-policy.py`, first its self-test and then over `public/`. It fails on anything the content security policy would block: `style=` attributes, `<style>` elements, inline event handlers, any `<script>` that is not JSON-LD, frames, forms, plugins, media elements, `<base>`, collapsible admonitions, and any image, stylesheet, icon or CSS `url()` that is not on the site's own origin. Python standard library only.
+4. `./scripts/check-links.sh`: lychee, offline, over `public/`. It checks relative links, root-relative links, fragments, and absolute links to `https://commitconfirm.com`, which it maps back onto `public/`. Links to other sites are not checked.
 
 The workflow has read-only access to the repository, uses no secrets and holds no Cloudflare credential. Its actions are pinned to commit SHAs, and lychee is pinned by version and checksum in the workflow file.
 
@@ -103,6 +152,7 @@ To run the same checks locally, install [lychee](https://github.com/lycheeverse/
 
 ```sh
 ./build.sh --panicOnWarning
+python3 scripts/check-html-policy.py
 ./scripts/check-links.sh
 npm ci && npx wrangler deploy --dry-run
 ```
@@ -209,4 +259,5 @@ Rollback, while the Pages project exists: remove the Worker custom domain and th
 - `curl -I http://commitconfirm.com/` returns 301 to `https://`.
 - `curl --tls-max 1.1 https://commitconfirm.com/` fails.
 - An unknown path returns 404 with the site's 404 page.
+- `curl -sI` on `/`, a post, an image, an unknown path (with and without `-H 'Sec-Fetch-Mode: navigate'`) and a URL without its trailing slash shows the headers in [Response headers](#response-headers), and no `X-Robots-Tag`.
 - The production `workers.dev` address does not serve the site.
