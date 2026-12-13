@@ -6,6 +6,7 @@ const map: RedirectMap = mapJson;
 export default {
   fetch(request: Request): Response {
     const { status, location } = redirect(request.url, map);
+    if (location === null) return new Response(null, { status });
     return new Response(null, {
       status,
       headers: {

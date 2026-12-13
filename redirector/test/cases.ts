@@ -46,6 +46,15 @@ export function pathCases(map: RedirectMap): PathCase[] {
     add("below a post with a fixed target", `/${slug}/feed`, target);
   }
 
+  for (const [slug, attachment] of Object.entries(map.attachments)) {
+    if (attachment.migrated) {
+      add("parentless attachment page, file migrated", `/${slug}`, attachment.file);
+    } else {
+      add("parentless attachment page, file not migrated (default)", `/${slug}`, "same");
+    }
+    add("below a parentless attachment page (default)", `/${slug}/feed`, "same", attachment.migrated || undefined);
+  }
+
   for (const taxonomy of ["category", "tag"] as const) {
     for (const [slug, tag] of Object.entries(map.terms[taxonomy])) {
       const target = tag ? `/tags/${tag}/` : "/posts/";
@@ -111,9 +120,15 @@ export function pathCases(map: RedirectMap): PathCase[] {
   return cases;
 }
 
-/** A copy of the map with some terms mapped, as the conversion build will do. */
+/**
+ * A copy of the map with some terms mapped to tags, as the conversion build
+ * will do, and some parentless attachments marked as migrated.
+ */
 export function withMappedTerms(map: RedirectMap): RedirectMap {
   const mapSome = (table: Record<string, string | null>) =>
     Object.fromEntries(Object.keys(table).map((slug, i) => [slug, i % 3 === 0 ? `new-${slug}` : null]));
-  return { ...map, terms: { category: mapSome(map.terms.category), tag: mapSome(map.terms.tag) } };
+  const attachments = Object.fromEntries(
+    Object.entries(map.attachments).map(([slug, attachment], i) => [slug, { ...attachment, migrated: i % 2 === 0 }]),
+  );
+  return { ...map, attachments, terms: { category: mapSome(map.terms.category), tag: mapSome(map.terms.tag) } };
 }

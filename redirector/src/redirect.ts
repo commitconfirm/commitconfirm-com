@@ -2,9 +2,10 @@
  * The redirect contract for legacy consentfactory.com URLs, as a pure function.
  *
  * Every URL, whatever its scheme, host or query string, gets one 301 straight
- * to its final https://commitconfirm.com/... URL. Nothing here reads the host,
- * the scheme or the query string, so all four scheme/host variants (and the
- * workers.dev preview host) behave the same.
+ * to its final https://commitconfirm.com/... URL. Nothing here reads the scheme
+ * or the query string, and the host only for the loop guard, so all four scheme/host variants (and the
+ * workers.dev preview host) behave the same. The one exception is the new
+ * site's own host, which is never redirected.
  */
 
 export interface RedirectMap {
@@ -25,6 +26,12 @@ export interface RedirectMap {
   /** Legacy single-segment slugs with a hand-picked target path. */
   fixed: Record<string, string>;
   /**
+   * Attachment pages with no parent post, by their single-segment slug. Each
+   * redirects to its media file only if that file migrated; the others take
+   * the default.
+   */
+  attachments: Record<string, { file: string; migrated: boolean }>;
+  /**
    * Old term slug to new tag slug, per WordPress taxonomy. `null` means the
    * term has no tag on the new site and goes to the post list.
    */
@@ -41,6 +48,7 @@ export type Rule =
   | "below-post"
   | "fixed"
   | "below-fixed"
+  | "attachment-file"
   | "term-mapped"
   | "term-unmapped"
   | "feed"
@@ -55,6 +63,13 @@ export interface Redirect {
   status: 301;
   location: string;
   rule: Rule;
+}
+
+/** The answer on the new site's own hosts, where a redirect would loop. */
+export interface NotFound {
+  status: 404;
+  location: null;
+  rule: "own-host";
 }
 
 const MAIN_FEEDS = new Set(["feed", "feed/atom", "feed/rdf", "feed/rss", "feed/rss2"]);
@@ -135,6 +150,12 @@ function classify(pathname: string, map: RedirectMap): { path: string; rule: Rul
     return { path: `/${first}/`, rule: segments.length === 1 ? "post" : "below-post" };
   }
 
+  // An attachment page with no parent post goes to its file, if that migrated.
+  if (segments.length === 1 && Object.hasOwn(map.attachments, first)) {
+    const attachment = map.attachments[first]!;
+    if (attachment.migrated) return { path: attachment.file, rule: "attachment-file" };
+  }
+
   // Default: the same path on the new site, which answers with its own 404
   // page (or with the file, for uploads that migrated to the same path).
   return { path: pathname, rule: "default" };
@@ -151,14 +172,23 @@ function posts(map: RedirectMap): Set<string> {
 }
 
 /**
- * Where a legacy URL redirects to.
+ * Where a legacy URL redirects to. Every host gets a 301 except the new
+ * site's own (commitconfirm.com and www), which gets a 404.
  *
  * @param url an absolute URL (any scheme, host and query string)
  */
-export function redirect(url: string | URL, map: RedirectMap): Redirect {
+export function redirect(url: string | URL, map: RedirectMap): Redirect | NotFound {
+  const { hostname, pathname } = new URL(url);
+
+  // Loop guard. The Worker is only routed on the legacy hosts; if it is ever
+  // reached on the new site's own host, redirecting there would never end.
+  const own = new URL(map.target_origin).hostname;
+  if (hostname === own || hostname === `www.${own}`) {
+    return { status: 404, location: null, rule: "own-host" };
+  }
+
   // URL.pathname always starts with "/", so the result stays on target_origin
   // whatever the path contains. The query string and fragment are dropped.
-  const { pathname } = new URL(url);
   const { path, rule } = classify(pathname, map);
   return { status: 301, location: map.target_origin + path, rule };
 }

@@ -60,6 +60,11 @@ export function bulkRows(map: RedirectMap): BulkRow[] {
   for (const slug of map.posts) add(slug, `/${slug}/`);
   for (const [slug, target] of Object.entries(map.fixed)) add(slug, target);
 
+  // Parentless attachment pages whose file migrated.
+  for (const [slug, attachment] of Object.entries(map.attachments)) {
+    if (attachment.migrated) add(slug, attachment.file);
+  }
+
   add("feed", t.feed);
   for (const name of SITEMAPS) add(name, t.sitemap);
   add("robots.txt", t.robots);

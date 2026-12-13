@@ -29,7 +29,7 @@ function simulate(rows: BulkRow[], url: string): string | undefined {
 
 describe.each([
   ["the committed map", committed],
-  ["a map with mapped terms", withMappedTerms(committed)],
+  ["a map with mapped terms and migrated attachments", withMappedTerms(committed)],
 ])("Bulk Redirects fallback, with %s", (_name, map) => {
   const rows = bulkRows(map);
 

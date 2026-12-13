@@ -35,7 +35,7 @@ const EXPECTED = {
   "apex-redirect": ["home"],
   search: ["home"],
   post: ["post", "fixed"],
-  "attachment-page": ["below-post", "below-fixed"],
+  "attachment-page": ["below-post", "below-fixed", "attachment-file"],
   "category-archive": ["term-mapped", "term-unmapped"],
   "tag-archive": ["term-mapped", "term-unmapped"],
   "date-archive-year": ["date-archive"],
@@ -71,6 +71,8 @@ const byRule = new Map();
 const unexpected = [];
 const inconsistent = [];
 const invalid = [];
+// Attachment pages with no parent post: to their file, or the default.
+const parentless = { file: 0, fileNotMigrated: 0, unknown: 0 };
 
 for (const line of lines) {
   const cells = line.split("\t");
@@ -87,13 +89,24 @@ for (const line of lines) {
   const location = new URL(result.location);
   if (result.status !== 301 || location.origin !== map.target_origin || location.search !== "") invalid.push(url);
   // One hop: the target must not itself be a path the rules would move again.
-  if (redirect(result.location, map).location !== result.location) invalid.push(url);
+  if (redirect(ORIGINS[3] + location.pathname, map).location !== result.location) invalid.push(url);
+
+  let expected = (EXPECTED[cls] ?? []).includes(result.rule);
+  const segments = pathname.split("/").filter(Boolean);
+  if (cls === "attachment-page" && segments.length === 1) {
+    const attachment = map.attachments[segments[0].toLowerCase()];
+    if (result.rule === "attachment-file") parentless.file++;
+    else if (attachment && !attachment.migrated) parentless.fileNotMigrated++;
+    else parentless.unknown++;
+    // The default is the contract's answer when the file did not migrate.
+    expected = result.rule === "attachment-file" || (result.rule === "default" && !!attachment && !attachment.migrated);
+  }
 
   const rules = byClass.get(cls) ?? new Map();
   rules.set(result.rule, (rules.get(result.rule) ?? 0) + 1);
   byClass.set(cls, rules);
   byRule.set(result.rule, (byRule.get(result.rule) ?? 0) + 1);
-  if (!(EXPECTED[cls] ?? []).includes(result.rule)) unexpected.push({ url, cls, rule: result.rule });
+  if (!expected) unexpected.push({ url, cls, rule: result.rule });
 }
 
 const pad = (text, width) => String(text).padEnd(width);
@@ -108,6 +121,12 @@ for (const [cls, rules] of [...byClass].sort((a, b) => a[0].localeCompare(b[0]))
 
 console.log("\nBy contract rule:");
 for (const [rule, count] of [...byRule].sort((a, b) => b[1] - a[1])) console.log(`  ${pad(rule, 20)} ${count}`);
+
+const parentlessTotal = parentless.file + parentless.fileNotMigrated + parentless.unknown;
+console.log(`\nAttachment pages with no parent post: ${parentlessTotal}`);
+console.log(`  to their media file (file migrated): ${parentless.file}`);
+console.log(`  default, file is not among the migrated media: ${parentless.fileNotMigrated}`);
+console.log(`  default, not in the map's attachment table: ${parentless.unknown}`);
 
 console.log(`\nDefault rule (same path): ${byRule.get("default") ?? 0} of ${lines.length}`);
 console.log(`Not a single 301 to a clean ${map.target_origin} URL: ${new Set(invalid).size}`);

@@ -9,4 +9,11 @@ describe("the Worker", () => {
     expect(response.headers.get("Cache-Control")).toBe("public, max-age=86400");
     expect(await response.text()).toBe("");
   });
+
+  it.each(["commitconfirm.com", "www.commitconfirm.com"])("answers 404 with no Location on %s", async (host) => {
+    const response = worker.fetch(new Request(`https://${host}/filler/`));
+    expect(response.status).toBe(404);
+    expect(response.headers.get("Location")).toBeNull();
+    expect(await response.text()).toBe("");
+  });
 });

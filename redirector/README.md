@@ -18,7 +18,7 @@ step, described [below](#cutover).
 |---|---|
 | `src/redirect.ts` | The contract as a pure function, `redirect(url, map)` returning `{ status, location, rule }`. No I/O. |
 | `src/index.ts` | The Worker: calls the function and returns the `301`. |
-| `redirect-map.json` | The one data file: post slugs, fixed targets, the term table and the named targets. Generated; do not edit by hand. |
+| `redirect-map.json` | The one data file: post slugs, fixed targets, parentless attachment pages, the term table and the named targets. Generated; do not edit by hand. |
 | `src/bulk.ts` | The same table as rows of a Cloudflare Bulk Redirect List (the fallback). |
 | `scripts/` | Generators for the map and the fallback, and the inventory replay. |
 | `wrangler.jsonc` | Worker configuration. No routes, no bindings, no secrets. |
@@ -26,6 +26,10 @@ step, described [below](#cutover).
 The function reads only the path. Scheme, host and query string play no part,
 so `http`/`https`, apex/`www` and the `workers.dev` preview host all give the
 same answer, and the query string is always dropped.
+
+One exception, a loop guard: on `commitconfirm.com` and `www.commitconfirm.com`
+the function never redirects and the Worker answers `404` with no `Location`.
+The Worker is not meant to be routed there; if it ever is, it cannot loop.
 
 ### The rules
 
@@ -44,12 +48,26 @@ that matches wins.
 | `/author/...`, except author feeds | `/posts/` |
 | `/move-to-commitconfirm-com/` and anything below it | `/` |
 | `/<post-slug>/` and anything below it (attachment pages, `/feed/`, `/embed/`) | `/<post-slug>/` |
+| `/<attachment-slug>/` of an attachment page with no parent post, if its file migrated | The file, `/wp-content/uploads/...` |
 | **Default**: everything else | The same path, exactly as requested |
 
 The default covers `/wp-admin`, `/wp-login.php`, `/wp-json`, `/cv/`,
 `/knowledge-base/`, term feeds, author feeds, `/comments/feed/` and uploads.
 Uploads that migrated live at the same path on the new site, so the default
 finds them; everything else gets the new site's 404 page.
+
+### Attachment pages with no parent post
+
+17 attachment pages on the old site are single-segment URLs for media that was
+never attached to a post, so "go to the parent post" cannot apply. Each
+redirects to its media file at the same `/wp-content/uploads/...` path when
+that file is among the migrated media, and takes the default otherwise.
+
+`attachments` in the map lists all 17 with their file and a `migrated` flag.
+**All 17 are `migrated: false` today**, so all 17 take the default and end on a
+404. The migrated media are the uploads that migrating posts reference, and no
+post references any of these files. If one of them is later migrated,
+regenerate the map and its page starts redirecting to the file.
 
 The Worker also sends `Cache-Control: public, max-age=86400`, so a cached
 redirect is re-checked after a day. The term table will change, and a `301`
@@ -94,7 +112,8 @@ npm run replay -- --inventory /path/to/url-inventory.tsv --list   # also print f
 ```
 
 The file is a TSV with a header row and `url` and `class` columns. The script
-prints a count per class and per rule, and exits non-zero if any URL does not
+prints a count per class and per rule, how many parentless attachment pages
+reach their file, and exits non-zero if any URL does not
 get one clean `301` or if its variants disagree. Nothing leaves the machine.
 Do not paste `--list` output into an issue or pull request.
 
@@ -105,10 +124,20 @@ see [Cutover](#cutover).
 
 `redirect-map.json` is written by `scripts/generate-map.mjs` from the public
 inventory of the old site (`posts.tsv`, `api/categories.json`,
-`api/tags.json`). Only post slugs and term slugs are read.
+`api/tags.json`, `api/media.json`, `content-upload-refs.tsv`). Only post slugs,
+term slugs, and the slug and upload path of the parentless attachment pages are
+read.
 
 ```sh
 npm run generate:map -- --inventory /path/to/public-inventory
+```
+
+An attachment's file counts as migrated when `content-upload-refs.tsv` lists
+it. To leave out an upload that is listed there but does not migrate, name it;
+its size variants are left out with it:
+
+```sh
+npm run generate:map -- --not-migrated wp-content/uploads/YYYY/MM/name.jpg
 ```
 
 ### The term table
@@ -226,6 +255,8 @@ Bulk Redirects has no patterns, so these differ from the Worker:
 | Author feeds | Default | `/posts/`, with the rest of `/author/...` |
 | `/category/` or `/tag/` with no term; feeds of unknown terms | Default | `/posts/` |
 | `/page/<not a number>/`, `/feed/<anything else>/` | Default | `/posts/` and `/atom.xml` |
+| Anything below a parentless attachment page whose file migrated | Default | The file |
+| The new site's own hosts | `404`, never a redirect | Not applicable: rows only match consentfactory.com and its subdomains |
 | Upper-case or mixed-case paths | Matched ignoring case | Not documented; assume they take the default |
 
 All of the differences are on URLs that end in a 404 either way, or that the

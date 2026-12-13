@@ -56,6 +56,76 @@
   "fixed": {
     "move-to-commitconfirm-com": "/"
   },
+  "attachments": {
+    "consentfactory": {
+      "file": "/wp-content/uploads/2018/05/consentFactory.png",
+      "migrated": false
+    },
+    "cropped-lennypleasedonttellanyonehowilive-jpg": {
+      "file": "/wp-content/uploads/2018/03/cropped-lennyPleaseDontTellAnyoneHowILive.jpg",
+      "migrated": false
+    },
+    "cropped-logo-png": {
+      "file": "/wp-content/uploads/2018/05/cropped-logo.png",
+      "migrated": false
+    },
+    "giphy1": {
+      "file": "/wp-content/uploads/2018/06/giphy1.gif",
+      "migrated": false
+    },
+    "homer_profile": {
+      "file": "/wp-content/uploads/2020/09/homer_Profile.png",
+      "migrated": false
+    },
+    "img_5b7ce367cbf7a": {
+      "file": "/wp-content/uploads/2018/08/img_5b7ce367cbf7a.png",
+      "migrated": false
+    },
+    "img_5b7ce458de2d5": {
+      "file": "/wp-content/uploads/2018/08/img_5b7ce458de2d5.png",
+      "migrated": false
+    },
+    "img_5b7ce5599111c": {
+      "file": "/wp-content/uploads/2018/08/img_5b7ce5599111c.png",
+      "migrated": false
+    },
+    "img_5b7ce5c5108e8": {
+      "file": "/wp-content/uploads/2018/08/img_5b7ce5c5108e8.png",
+      "migrated": false
+    },
+    "jimmycat": {
+      "file": "/wp-content/uploads/2018/11/jimmyCat.jpg",
+      "migrated": false
+    },
+    "lennypleasedonttellanyonehowilive": {
+      "file": "/wp-content/uploads/2018/03/lennyPleaseDontTellAnyoneHowILive.jpg",
+      "migrated": false
+    },
+    "linkedin_thumbnail": {
+      "file": "/wp-content/uploads/2020/09/linkedIn_thumbnail.png",
+      "migrated": false
+    },
+    "nerd": {
+      "file": "/wp-content/uploads/2014/10/nerd.jpg",
+      "migrated": false
+    },
+    "profile": {
+      "file": "/wp-content/uploads/2018/05/profile-e1526913663374.jpg",
+      "migrated": false
+    },
+    "spacecascade": {
+      "file": "/wp-content/uploads/2020/09/spaceCascade.png",
+      "migrated": false
+    },
+    "stevebrule": {
+      "file": "/wp-content/uploads/2016/10/steveBrule.png",
+      "migrated": false
+    },
+    "the-internet-de-the-it-crowd": {
+      "file": "/wp-content/uploads/2014/10/the-internet-de-the-it-crowd.gif",
+      "migrated": false
+    }
+  },
   "terms": {
     "category": {
       "audiocodes": null,

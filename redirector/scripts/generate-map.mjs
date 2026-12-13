@@ -3,11 +3,17 @@
 // Bulk Redirects generator read.
 //
 //   node scripts/generate-map.mjs [--inventory <dir>] [--term-table <file>] [--terms-only]
+//                                  [--not-migrated <upload path>]...
 //
 // --inventory   Public inventory of the old site (posts.tsv, api/categories.json,
-//               api/tags.json). Default: $CONSENTFACTORY_INVENTORY, else
+//               api/tags.json, api/media.json, content-upload-refs.tsv).
+//               Default: $CONSENTFACTORY_INVENTORY, else
 //               ~/consentfactory-export/2026-12-11/public-inventory.
-//               Only post slugs and term slugs are read from it.
+//               Only post slugs, term slugs, and the slug and upload path of
+//               attachment pages with no parent post are read from it.
+// --not-migrated  An upload listed in content-upload-refs.tsv that does not
+//               migrate, as "wp-content/uploads/YYYY/MM/name.ext". Its size
+//               variants (name-WxH.ext) are left out with it. Repeatable.
 // --term-table  Old-term to new-tag table: a TSV with the header
 //               "taxonomy<TAB>slug<TAB>tag", taxonomy being "category" or "tag".
 //               An empty tag means the term is dropped. Terms with no row stay
@@ -31,6 +37,7 @@ const { values: args } = parseArgs({
     inventory: { type: "string" },
     "term-table": { type: "string" },
     "terms-only": { type: "boolean", default: false },
+    "not-migrated": { type: "string", multiple: true, default: [] },
   },
 });
 
@@ -67,9 +74,11 @@ const previous = existsSync(mapPath) ? JSON.parse(readFileSync(mapPath, "utf8"))
 
 let posts;
 let termSlugs;
+let attachments;
 if (args["terms-only"]) {
   if (!previous) throw new Error("--terms-only needs an existing redirect-map.json");
   posts = previous.posts;
+  attachments = previous.attachments;
   termSlugs = { category: Object.keys(previous.terms.category), tag: Object.keys(previous.terms.tag) };
 } else {
   const inventory = resolve(
@@ -86,6 +95,33 @@ if (args["terms-only"]) {
   const slugsOf = (file) =>
     JSON.parse(readFileSync(join(inventory, "api", file), "utf8")).map((term) => checkSlug(term.slug, "term slug"));
   termSlugs = { category: slugsOf("categories.json"), tag: slugsOf("tags.json") };
+
+  // Migrated media: every upload a migrating post references (originals and
+  // size variants), less the ones named with --not-migrated.
+  const excluded = args["not-migrated"].map((path) => {
+    const dot = path.lastIndexOf(".");
+    const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`^${escape(path.slice(0, dot))}(?:-\\d+x\\d+)?${escape(path.slice(dot))}$`);
+  });
+  const migrated = new Set(
+    readFileSync(join(inventory, "content-upload-refs.tsv"), "utf8")
+      .split(/\r?\n/)
+      .slice(1)
+      .map((row) => row.split("\t")[0])
+      .filter((path) => path && !excluded.some((pattern) => pattern.test(path)))
+      .map((path) => `/${path}`),
+  );
+
+  // Attachment pages with no parent post: /<slug>/ on the old site.
+  attachments = {};
+  for (const media of JSON.parse(readFileSync(join(inventory, "api", "media.json"), "utf8"))) {
+    if (media.post) continue;
+    const slug = checkSlug(new URL(media.link).pathname.replaceAll("/", ""), "attachment slug");
+    const file = new URL(media.source_url).pathname;
+    if (!/^\/wp-content\/uploads\/[A-Za-z0-9._\/-]+$/.test(file)) throw new Error(`Unexpected upload path: ${file}`);
+    if (posts.includes(slug) || Object.hasOwn(FIXED, slug)) throw new Error(`Attachment slug collides with a post: ${slug}`);
+    attachments[slug] = { file, migrated: migrated.has(file) };
+  }
 }
 
 const table = args["term-table"] ? readTermTable(resolve(args["term-table"])) : (previous?.terms ?? { category: {}, tag: {} });
@@ -113,6 +149,7 @@ const map = {
   },
   posts: [...new Set(posts)].sort(),
   fixed: sortKeys(FIXED),
+  attachments: sortKeys(attachments),
   terms,
 };
 
@@ -121,6 +158,7 @@ writeFileSync(mapPath, JSON.stringify(map, null, 2) + "\n");
 const mapped = (taxonomy) => Object.values(terms[taxonomy]).filter(Boolean).length;
 console.log(
   `Wrote ${mapPath}: ${map.posts.length} posts, ${Object.keys(map.fixed).length} fixed, ` +
+    `${Object.keys(map.attachments).length} parentless attachments (${Object.values(map.attachments).filter((a) => a.migrated).length} with a migrated file), ` +
     `${Object.keys(terms.category).length} categories (${mapped("category")} mapped), ` +
     `${Object.keys(terms.tag).length} tags (${mapped("tag")} mapped)`,
 );
