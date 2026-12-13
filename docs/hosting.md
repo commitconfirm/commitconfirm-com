@@ -47,7 +47,7 @@ There is no theme. The templates are in `layouts/`; they came from the `maverick
 
 - **Styles:** `assets/css/styles.css` and `assets/css/syntax.css` are joined, minified and fingerprinted into one linked file. Pages carry no `<style>` blocks and no `style=` attributes.
 - **Syntax highlighting:** by classes (`noClasses = false` in `hugo.toml`). `assets/css/syntax.css` is generated and must be regenerated if `markup.highlight.style` changes: `.build-tools/hugo-<version>/hugo gen chromastyles --style=monokailight`, keeping the comment at the top of the file.
-- **Font:** Bricolage Grotesque is served from `static/fonts/bricolage-grotesque/`, which also holds its licence and a README recording where the file came from.
+- **Font:** Bricolage Grotesque is served from `static/fonts/bricolage-grotesque/`, which also holds its licence and a README recording where the file came from. Its `@font-face` rule sets `font-display: swap`, so text shows in the fallback font until the file arrives.
 - **`img` shortcode:** `width` must be one of the percentages listed in `layouts/_shortcodes/img.html`, each of which has a class in `styles.css`; any other value fails the build.
 - **Admonitions:** `themes/hugo-admonitions` is pinned at a release tag and links its own fingerprinted stylesheet from the page body.
 
@@ -109,6 +109,17 @@ Rules for changing it:
 - The `hugo-admonitions` stylesheet contains one `data:` image, the open/close marker of a collapsible admonition. `img-src 'self'` blocks it, so collapsible admonitions are not available and the check fails on one. Using them means adding `data:` to `img-src`.
 - `_headers` allows 100 rules and 2,000 characters per line, and a header set twice by matching rules is joined with a comma.
 - `_headers` does not reach responses that Cloudflare produces before the Worker: the `www` redirect, the http-to-https redirect and `/cdn-cgi/` paths.
+
+Which responses carry the headers, as measured on a preview address on 2026-12-13:
+
+| Response | Headers |
+|---|---|
+| 200: pages, images, stylesheets, the font | all |
+| 307: trailing-slash redirects | all |
+| 404 with the site's 404 page | all |
+| 404 with the body `Not found` | none, apart from Cloudflare's own `X-Robots-Tag: noindex` on `workers.dev` |
+
+The last row is what a preview address answers for an unknown path when the request is not a browser navigation (no `Sec-Fetch-Mode: navigate` header), which includes a plain `curl`. Browsers get the 404 page. To see the 404 page with `curl`, add `-H 'Sec-Fetch-Mode: navigate'`.
 
 ### Hostnames
 
@@ -248,4 +259,5 @@ Rollback, while the Pages project exists: remove the Worker custom domain and th
 - `curl -I http://commitconfirm.com/` returns 301 to `https://`.
 - `curl --tls-max 1.1 https://commitconfirm.com/` fails.
 - An unknown path returns 404 with the site's 404 page.
+- `curl -sI` on `/`, a post, an image, an unknown path (with and without `-H 'Sec-Fetch-Mode: navigate'`) and a URL without its trailing slash shows the headers in [Response headers](#response-headers), and no `X-Robots-Tag`.
 - The production `workers.dev` address does not serve the site.
