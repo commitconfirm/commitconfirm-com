@@ -2,7 +2,7 @@
 
 How commitconfirm.com is built and served, and which settings live outside this repository.
 
-> **Status: the move is done.** Since 2026-12-13 the site is served by the Cloudflare Worker `commitconfirm-com`. The old Cloudflare Pages project still exists, with its deployments disabled and no custom domains, until it is deleted on or after 2026-12-27; see [Move from Pages](#move-from-pages). The dashboard values below were observed on 2026-12-13. The one section still marked **TO FILL IN** is the one for consentfactory.com.
+> **Status: the move is done.** Since 2026-12-13 the site is served by the Cloudflare Worker `commitconfirm-com`. The old Cloudflare Pages project still exists, with its deployments disabled and no custom domains, until it is deleted on or after 2026-12-27; see [Move from Pages](#move-from-pages). The dashboard values below were observed on 2026-12-13. consentfactory.com has redirected to this site since the same day; see [Zone settings and DNS records for consentfactory.com](#zone-settings-and-dns-records-for-consentfactorycom).
 
 The decision behind this setup is in [ADR 0001](adr/0001-workers-static-assets.md).
 
@@ -242,6 +242,7 @@ Full record table:
 | MX | `commitconfirm.com` | `commitconfirm-com.mail.protection.outlook.com`, priority 0 | DNS only | 1 hr | Microsoft 365 |
 | TXT | `commitconfirm.com` | `v=spf1 include:spf.protection.outlook.com ~all` | DNS only | | SPF |
 | TXT | `commitconfirm.com` | Microsoft 365 domain verification (value omitted) | DNS only | | |
+| TXT | `commitconfirm.com` | Google Search Console domain verification (value omitted) | DNS only | | Added 2026-12-13. Must be kept. |
 | TXT | `_dmarc` | `v=DMARC1; p=none`, with `rua` to Cloudflare DMARC Management (address omitted) | DNS only | | |
 | CNAME | `selector1._domainkey` | Microsoft 365 DKIM hostname | DNS only | | 2048-bit, signing enabled |
 | CNAME | `selector2._domainkey` | Microsoft 365 DKIM hostname | DNS only | | 2048-bit, signing enabled |
@@ -251,7 +252,90 @@ Full record table:
 
 ### Zone settings and DNS records for consentfactory.com
 
-**TO FILL IN** by the work that redirects that domain. Nothing about it is changed by this move.
+Since 2026-12-13 every URL on `consentfactory.com` and `www.consentfactory.com` returns one 301 to commitconfirm.com. The Worker `consentfactory-redirects` answers them; its code and redirect map are in `redirector/`, and Workers Builds deploys it from that directory. The old WordPress site still exists on shared hosting behind the routes and is no longer reachable through them. The plan and its step numbers are in [issue 20](https://github.com/commitconfirm/commitconfirm-com/issues/20) and [issue 32](https://github.com/commitconfirm/commitconfirm-com/issues/32).
+
+Observed on 2026-12-13, from the dashboard and with `curl`.
+
+#### Worker routes
+
+| Route | Worker | On failure |
+|---|---|---|
+| `consentfactory.com/*` | `consentfactory-redirects` | fail open |
+| `www.consentfactory.com/*` | `consentfactory-redirects` | fail open |
+
+The routes have no scheme, so they match http and https. Query strings are dropped.
+
+#### Zone settings
+
+| Setting | Before the cutover | After the cutover |
+|---|---|---|
+| SSL/TLS encryption mode | Full (strict), automatic mode enabled | unchanged |
+| Minimum TLS version | 1.2 | unchanged |
+| Always Use HTTPS | on | off, so that an http request reaches the Worker and redirects in one hop |
+| HSTS | on: 6 months, includeSubDomains, preload | on: 6 months, includeSubDomains, no preload. Responses carry `strict-transport-security: max-age=15552000; includeSubDomains`. |
+| Custom rule "CV CAPTCHA" | enabled: managed challenge on `/cv/` | disabled, not deleted |
+| Custom rule "Block WP-Admin Logins" | enabled: block on the WordPress login and admin paths | disabled, not deleted |
+| Other custom rules | one skip rule for a fixed address | left unchanged |
+| Bot Fight Mode | on | off |
+| Email Address Obfuscation | on | unchanged |
+| DMARC Management | offered, not enabled | unchanged |
+
+#### Registrar
+
+Cloudflare Registrar. Expires 2027-03-23, auto-renew on. DNSSEC is signed. The domain, its proxied records and its certificates must be kept for as long as the redirects are wanted.
+
+#### DNS records
+
+Verification tokens, report addresses and server addresses are left out on purpose.
+
+| Purpose | Before the cutover | After the cutover |
+|---|---|---|
+| Apex and `www` (web) | A records to the shared-hosting address, proxied | unchanged until step 6, when they become proxied placeholder records. The Worker routes answer in front of them. |
+| `ftp`, `mysql`, `ssh` | A records to the shared-hosting address, proxied | unchanged until step 6, when they are removed |
+| MX | Microsoft 365 | unchanged |
+| SPF | `v=spf1 include:spf.protection.outlook.com -all` | unchanged |
+| DKIM | `selector1` and `selector2` CNAMEs to Microsoft 365 DKIM | unchanged by the cutover. `selector2` is 2048-bit since the key rotation on 2026-12-13. `selector1` stays 1024-bit until the second rotation, on or after 2026-12-18. |
+| DMARC | `v=DMARC1; p=reject` with a `rua` report address | unchanged |
+| CAA | none | none yet. Planned after the soak. |
+| Microsoft 365 service records | `autodiscover`, two device-enrolment CNAMEs, and five older sign-in and Skype for Business records | `msoid`, `lyncdiscover` and `sip` CNAMEs and the `_sip._tls` SRV were removed on 2026-12-13, before the cutover. The `_sipfederationtls._tcp` SRV is kept on purpose. |
+| Search Console verification | none | TXT at the apex, added 2026-12-13. Must be kept. |
+| DNSSEC | signed | unchanged |
+
+Full record table, after the cutover:
+
+| Type | Name | Content | Proxy | TTL | Notes |
+|---|---|---|---|---|---|
+| A | `consentfactory.com` | shared-hosting address | Proxied | Auto | Becomes a placeholder at step 6. |
+| A | `www` | shared-hosting address | Proxied | Auto | Becomes a placeholder at step 6. |
+| A | `ftp` | shared-hosting address | Proxied | Auto | Unused. Removed at step 6. |
+| A | `mysql` | shared-hosting address | Proxied | Auto | Unused. Removed at step 6. |
+| A | `ssh` | shared-hosting address | Proxied | Auto | Unused. Removed at step 6. |
+| MX | `consentfactory.com` | `consentfactory-com.mail.protection.outlook.com`, priority 0 | DNS only | 4 hr | Microsoft 365 |
+| TXT | `consentfactory.com` | `v=spf1 include:spf.protection.outlook.com -all` | DNS only | 4 hr | SPF |
+| TXT | `consentfactory.com` | Microsoft 365 domain verification (value omitted) | DNS only | 4 hr | |
+| TXT | `consentfactory.com` | Google Search Console domain verification (value omitted) | DNS only | | Added 2026-12-13. Must be kept. |
+| TXT | `_dmarc` | `v=DMARC1; p=reject`, with a `rua` report address (address omitted) | DNS only | Auto | |
+| CNAME | `selector1._domainkey` | Microsoft 365 DKIM | DNS only | Auto | 1024-bit until the second rotation, on or after 2026-12-18 |
+| CNAME | `selector2._domainkey` | Microsoft 365 DKIM | DNS only | Auto | 2048-bit |
+| CNAME | `autodiscover` | `autodiscover.outlook.com` | DNS only | Auto | |
+| CNAME | `enterpriseenrollment` | `enterpriseenrollment.manage.microsoft.com` | DNS only | Auto | |
+| CNAME | `enterpriseregistration` | `enterpriseregistration.windows.net` | DNS only | Auto | |
+| SRV | `_sipfederationtls._tcp` | `1 5061 sipfed.online.lync.com`, priority 100 | DNS only | 4 hr | Kept on purpose. |
+| CNAME | (name omitted) | (omitted) | DNS only | 5 min | One DNS-only CNAME for a personal host, to be removed after the soak. |
+
+#### Verification
+
+The private inventory of 406 old URLs was replayed against the live site on 2026-12-13, on both hosts, over http and https. All 406 returned exactly one 301 to the expected commitconfirm.com URL. Of the targets, 381 return 200 and 25 return 404 by decision.
+
+Search Console: a change of address from consentfactory.com to commitconfirm.com was filed on 2026-12-13, and the sitemap was submitted for commitconfirm.com.
+
+#### Rollback
+
+Turn Always Use HTTPS on, re-enable the two custom rules and Bot Fight Mode, and delete the two routes. WordPress then answers again with no DNS change. Browsers and crawlers that already received a 301 keep it.
+
+#### Still to do
+
+The soak runs until about 2026-12-27. Then step 6 ([issue 33](https://github.com/commitconfirm/commitconfirm-com/issues/33)): the apex and `www` records become proxied placeholders, the unused records are removed, and CAA records are added.
 
 ## Move from Pages
 
