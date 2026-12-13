@@ -2,7 +2,7 @@
 
 How commitconfirm.com is built and served, and which settings live outside this repository.
 
-> **Status: the move is not finished.** The repository half is in place. The site is still served by the old Cloudflare Pages project until the live steps in [Move from Pages](#move-from-pages) are done. Sections marked **TO FILL IN** are completed during those steps; nothing in them is known from the repository.
+> **Status: the move is done.** Since 2026-12-13 the site is served by the Cloudflare Worker `commitconfirm-com`. The old Cloudflare Pages project still exists, with its deployments disabled and no custom domains, until it is deleted on or after 2026-12-27; see [Move from Pages](#move-from-pages). The dashboard values below were observed on 2026-12-13. The one section still marked **TO FILL IN** is the one for consentfactory.com.
 
 The decision behind this setup is in [ADR 0001](adr/0001-workers-static-assets.md).
 
@@ -58,7 +58,7 @@ There is no theme. The templates are in `layouts/`; they came from the `maverick
 | Setting | Value | Effect |
 |---|---|---|
 | `name` | `commitconfirm-com` | Must match the Worker's name in the Cloudflare dashboard, or builds fail. |
-| `compatibility_date` | set at the move | Required by Wrangler. Has no effect without Worker code. |
+| `compatibility_date` | `2026-12-13`, the date of the move | Required by Wrangler. Has no effect without Worker code. |
 | `workers_dev` | `false` | The Worker has no production `workers.dev` address. |
 | `preview_urls` | `true` | Branch previews get a `workers.dev` preview address. |
 | `previews` | empty | Required for `wrangler preview`. Nothing differs between previews and production. |
@@ -71,7 +71,7 @@ Differences from Cloudflare Pages that a reader of old notes should know:
 - Trailing-slash redirects are 307 on Workers. Pages used 308.
 - Path matching is case-sensitive, as it was on Pages.
 - Workers does not add the three headers Pages added by default (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Access-Control-Allow-Origin: *`). Headers the site wants go in `static/_headers`; see [Response headers](#response-headers).
-- Pages inserted the Cloudflare Web Analytics script into every HTML page through a project setting. Workers has no such setting. See [Web Analytics](#web-analytics).
+- Pages inserted the Cloudflare Web Analytics script into every HTML page through a project setting. Workers has no such setting; the zone's automatic Web Analytics setup inserts the script instead. See [Web Analytics](#web-analytics).
 
 ### Response headers
 
@@ -85,9 +85,10 @@ Differences from Cloudflare Pages that a reader of old notes should know:
 | `X-Frame-Options` | `DENY` | No framing, for browsers that predate `frame-ancestors`. |
 | `Permissions-Policy` | sensors, camera, microphone, geolocation, payment, USB and Topics all off | The site uses none of them. |
 | `Cross-Origin-Opener-Policy` | `same-origin` | A window opened from another site cannot reach this one. |
+| `Strict-Transport-Security` | `max-age=300` | The first step of the HSTS ramp, started 2026-12-13. Removed when HSTS is enabled at the zone. |
 | `X-Robots-Tag` | `noindex`, on `workers.dev` hostnames only | Previews are never indexed. |
 
-Not sent, on purpose: `Access-Control-Allow-Origin` (Pages added a wildcard; nothing needs it), `Cross-Origin-Resource-Policy` and `Cross-Origin-Embedder-Policy` (they would break feed readers and old hotlinks), and `Strict-Transport-Security` (a zone setting; see [Zone settings](#zone-settings-for-commitconfirmcom)).
+Not sent, on purpose: `Access-Control-Allow-Origin` (Pages added a wildcard; nothing needs it), `Cross-Origin-Resource-Policy` and `Cross-Origin-Embedder-Policy` (they would break feed readers and old hotlinks). The long-lived `Strict-Transport-Security` value will be a zone setting, so that it also covers the redirects this file cannot reach; see [Zone settings](#zone-settings-for-commitconfirmcom).
 
 The content security policy, one directive at a time:
 
@@ -119,7 +120,7 @@ Which responses carry the headers, as measured on a preview address on 2026-12-1
 | 404 with the site's 404 page | all |
 | 404 with the body `Not found` | none, apart from Cloudflare's own `X-Robots-Tag: noindex` on `workers.dev` |
 
-The last row is what a preview address answers for an unknown path when the request is not a browser navigation (no `Sec-Fetch-Mode: navigate` header), which includes a plain `curl`. Browsers get the 404 page. To see the 404 page with `curl`, add `-H 'Sec-Fetch-Mode: navigate'`.
+The last row is what a preview address answers for an unknown path when the request is not a browser navigation (no `Sec-Fetch-Mode: navigate` header), which includes a plain `curl`. Browsers get the 404 page. To see the 404 page with `curl`, add `-H 'Sec-Fetch-Mode: navigate'`. On `commitconfirm.com` an unknown path gets the 404 page with all headers, with or without that header.
 
 ### Hostnames
 
@@ -175,56 +176,56 @@ These cannot be tracked in the repository. They are recorded here so the setup c
 | Preview command | `npx wrangler preview` (the default) |
 | Build variables | none. In particular no `HUGO_VERSION` and no `SKIP_DEPENDENCY_INSTALL`: Workers Builds must run `npm ci` so that `npx wrangler` is the pinned version. |
 
-**TO FILL IN at the move:** confirm each row against the dashboard, and record the answers to the two questions the documentation leaves open:
+Confirmed against the dashboard on 2026-12-13: the build command, the deploy command and preview builds. The answers to the two questions the documentation leaves open:
 
-- Does Workers Builds clone submodules by itself? (`build.sh` fetches them either way.)
-- Does the build image run `./build.sh` without a `chmod`? (The file is committed with the executable bit.)
+- Does Workers Builds clone submodules by itself? Not determined. `build.sh` fetches them either way, so a successful build does not show it.
+- Does the build image run `./build.sh` without a `chmod`? Yes. The file is committed with the executable bit (mode `100755`), the build command is `./build.sh` alone, and the production builds succeed.
 
 ### Worker domains
 
-**TO FILL IN at the move.**
+Observed on 2026-12-13.
 
 | Setting | Value |
 |---|---|
-| Custom domain | _to fill in_ |
-| Production `workers.dev` | _to fill in (expected: disabled)_ |
-| Preview URLs | _to fill in (expected: enabled)_ |
+| Custom domain | `commitconfirm.com` (Production). Cloudflare creates and manages its DNS record. |
+| Production `workers.dev` | disabled; the address returns 404 |
+| Preview URLs | enabled |
 
-The custom domain is added in the dashboard, not in `wrangler.toml`. After the first production deploy that follows, confirm that `wrangler deploy` left the custom domain attached.
+The custom domain is added in the dashboard, not in `wrangler.toml`. The next production deploy after it was added (Wrangler 4.171.0) left the custom domain attached. The temporary route `commitconfirm.com/*` used before the swap was removed once the custom domain was attached.
 
 ### Zone settings for commitconfirm.com
 
-**TO FILL IN at the move.** The target values are decided; the column of observed values is filled from the dashboard.
+Observed on 2026-12-13, from the dashboard and with `curl`.
 
 | Setting | Before the move | Target | Observed after the change |
 |---|---|---|---|
-| SSL/TLS encryption mode | _to fill in_ | Full (strict) | _to fill in_ |
-| Minimum TLS version | _to fill in_ | 1.2 | _to fill in_ |
-| Always Use HTTPS | off | on | _to fill in_ |
-| HSTS | off | set at the zone edge, per the security header policy | _to fill in_ |
-| Redirect rule: `www` to apex | none | 301, path and query string preserved | _to fill in_ |
-| Bulk Redirect: `commitconfirm-com.pages.dev` to apex | none | present while the Pages project exists | _to fill in_ |
-| Other rules (page, transform, cache, configuration, origin, firewall) | none | none | _to fill in_ |
-| Email Address Obfuscation | on | _to fill in_ | _to fill in_ |
-| Browser cache TTL | 4 hours | _to fill in_ | _to fill in_ |
+| SSL/TLS encryption mode | Flexible | Full (strict) | Full (strict) |
+| Minimum TLS version | 1.0 | 1.2 | 1.2 (`curl --tls-max 1.1` fails) |
+| Always Use HTTPS | off | on | on (`http://commitconfirm.com/` returns 301 to https) |
+| HSTS | off | set at the zone edge, per the security header policy | not enabled at the zone yet. `static/_headers` sends `max-age=300` as the first ramp step. Zone HSTS (12 months, includeSubDomains, no preload) is planned on or after 2026-12-20. |
+| Redirect rule: `www` to apex | none | 301, path and query string preserved | live: rule "Redirect www to apex", wildcard `http*://www.*` to `https://${2}`, 301, query string preserved. `https://www.commitconfirm.com/posts/?a=1` returns one 301 to `https://commitconfirm.com/posts/?a=1`; the `http://` form also returns one 301 to the https apex. |
+| Bulk Redirect: `commitconfirm-com.pages.dev` to apex | none | present while the Pages project exists | live: account list `pages_dev_to_apex` with rule "Redirect pages.dev to apex", to `https://commitconfirm.com`, 301, with preserve query string, include subdomains, subpath matching and preserve path suffix. Returns 301 with path and query string kept. |
+| Other rules (page, transform, cache, configuration, origin, firewall) | none | none | none: no rewrite, configuration, origin, transform, cache or page rules |
+| Email Address Obfuscation | on | off | off |
+| Browser cache TTL | 4 hours | 4 hours (default, unchanged) | 4 hours |
 
 ### Web Analytics
 
-**TO FILL IN at the move.** Today every HTML page served from Pages carries a Cloudflare Web Analytics script that the Pages project inserts at the edge; it is the only difference between this repository's build output and the live pages. It stops when the site leaves Pages. Record here whether the zone's automatic Web Analytics setup takes over on the Worker's custom domain, and if it does not, what was decided.
+Until the move, every HTML page served from Pages carried a Cloudflare Web Analytics script that the Pages project inserted at the edge. Since the move, the zone's automatic Web Analytics setup inserts the script (`static.cloudflareinsights.com/beacon.min.js`) on the Worker's custom domain. This was confirmed in a real browser after the swap on 2026-12-13. The script is inserted for browsers only and is not visible to `curl`. It is still the only difference between this repository's build output and the live pages.
 
 ### DNS records for commitconfirm.com
 
-**TO FILL IN at the move, from the dashboard, before any record is changed.** Record every record: type, name, content, proxy status and TTL. The table below holds only what was publicly observable before the move.
+Observed on 2026-12-13. The "before" column holds only what was publicly observable before the move. Verification tokens and report addresses are left out on purpose.
 
 | Purpose | Before the move | After the move |
 |---|---|---|
-| Apex (web) | CNAME to the Pages hostname, proxied | _to fill in (created by the Worker custom domain)_ |
-| `www` (web) | CNAME to the Pages hostname, proxied | _to fill in (proxied placeholder record for the redirect rule)_ |
+| Apex (web) | CNAME to the Pages hostname, proxied | Worker custom domain record, managed by Cloudflare, proxied |
+| `www` (web) | CNAME to the Pages hostname, proxied | `A www 192.0.2.1`, proxied: a placeholder for the redirect rule |
 | MX | Microsoft 365 | unchanged |
-| SPF | `v=spf1 include:spf.protection.outlook.com ~all` | unchanged by the move |
-| DKIM | none | _to fill in_ |
-| DMARC | none | _to fill in_ |
-| CAA | none | _to fill in_ |
+| SPF | `v=spf1 include:spf.protection.outlook.com ~all` | unchanged by the move. `-all` is planned around 2027-01-10. |
+| DKIM | none | `selector1` and `selector2` CNAMEs to Microsoft 365 DKIM, 2048-bit, signing enabled |
+| DMARC | none | `v=DMARC1; p=none` with `rua` to Cloudflare DMARC Management. `p=reject` is planned around 2027-01-10, after clean reports. |
+| CAA | none | `issue` and `issuewild` for `pki.goog` and `letsencrypt.org` |
 | Microsoft 365 service records | `autodiscover` and two device-enrolment CNAMEs | unchanged |
 | DNSSEC | on, validating | unchanged |
 
@@ -232,7 +233,21 @@ Full record table:
 
 | Type | Name | Content | Proxy | TTL | Notes |
 |---|---|---|---|---|---|
-| _to fill in_ | | | | | |
+| Worker | `commitconfirm.com` | `commitconfirm-com` | Proxied | Auto | Created by the Worker custom domain. Read-only in the DNS dashboard. |
+| A | `www` | `192.0.2.1` | Proxied | Auto | Placeholder so the redirect rule can answer. No server is behind it. |
+| CAA | `commitconfirm.com` | `0 issue "pki.goog"` | DNS only | | Cloudflare also serves its own CA entries alongside these four. |
+| CAA | `commitconfirm.com` | `0 issue "letsencrypt.org"` | DNS only | | |
+| CAA | `commitconfirm.com` | `0 issuewild "pki.goog"` | DNS only | | |
+| CAA | `commitconfirm.com` | `0 issuewild "letsencrypt.org"` | DNS only | | |
+| MX | `commitconfirm.com` | `commitconfirm-com.mail.protection.outlook.com`, priority 0 | DNS only | 1 hr | Microsoft 365 |
+| TXT | `commitconfirm.com` | `v=spf1 include:spf.protection.outlook.com ~all` | DNS only | | SPF |
+| TXT | `commitconfirm.com` | Microsoft 365 domain verification (value omitted) | DNS only | | |
+| TXT | `_dmarc` | `v=DMARC1; p=none`, with `rua` to Cloudflare DMARC Management (address omitted) | DNS only | | |
+| CNAME | `selector1._domainkey` | Microsoft 365 DKIM hostname | DNS only | | 2048-bit, signing enabled |
+| CNAME | `selector2._domainkey` | Microsoft 365 DKIM hostname | DNS only | | 2048-bit, signing enabled |
+| CNAME | `autodiscover` | `autodiscover.outlook.com` | DNS only | 1 hr | |
+| CNAME | `enterpriseenrollment` | `enterpriseenrollment-s.manage.microsoft.com` | DNS only | 1 hr | |
+| CNAME | `enterpriseregistration` | `enterpriseregistration.windows.net` | DNS only | 1 hr | |
 
 ### Zone settings and DNS records for consentfactory.com
 
@@ -240,7 +255,7 @@ Full record table:
 
 ## Move from Pages
 
-The order follows Cloudflare's migration guide. Each step is a live change made outside this repository.
+The order follows Cloudflare's migration guide. Each step is a live change made outside this repository. Steps 1 to 6 were done on 2026-12-13. Step 7 is due on or after 2026-12-27.
 
 1. Create the Worker `commitconfirm-com`, connect this repository with Workers Builds using the settings above, and let it build. Verify the site on a preview address: pages, the 404 page, trailing-slash redirects and the `X-Robots-Tag: noindex` header.
 2. Set the zone to minimum TLS 1.2, Always Use HTTPS on and SSL mode Full (strict).
@@ -248,9 +263,11 @@ The order follows Cloudflare's migration guide. Each step is a live change made 
 4. Optionally add a temporary Worker route on the apex to test real traffic.
 5. At a quiet time: delete the Pages CNAME records, remove both custom domains from the Pages project, immediately add `commitconfirm.com` as a custom domain on the Worker, add the `www` placeholder record and redirect rule, remove any temporary route, and verify. A brief interruption between deleting the records and adding the custom domain is expected.
 6. Add the Bulk Redirect from `commitconfirm-com.pages.dev` to the apex.
-7. Two weeks later, delete the Pages project and its Bulk Redirect.
+7. Two weeks later, delete the Pages project together with its Bulk Redirect list `pages_dev_to_apex` and rule.
 
-Rollback, while the Pages project exists: remove the Worker custom domain and the `www` placeholder record and rule, then restore the recorded Pages custom domains and DNS records.
+State of the Pages project `commitconfirm-com` since 2026-12-13: automatic deployments are disabled for production and preview, and both custom domains are removed. Removing them deleted both CNAME records to `commitconfirm-com.pages.dev`.
+
+Rollback, while the Pages project exists: remove the Worker custom domain and the `www` A record, then add both custom domains to the Pages project again, which recreates the CNAME records.
 
 ### After the move, verify
 
@@ -261,3 +278,5 @@ Rollback, while the Pages project exists: remove the Worker custom domain and th
 - An unknown path returns 404 with the site's 404 page.
 - `curl -sI` on `/`, a post, an image, an unknown path (with and without `-H 'Sec-Fetch-Mode: navigate'`) and a URL without its trailing slash shows the headers in [Response headers](#response-headers), and no `X-Robots-Tag`.
 - The production `workers.dev` address does not serve the site.
+
+Result on 2026-12-13: the redirect, TLS, header, 404 and `workers.dev` checks passed. `/` returns 200 with the `_headers` set and no `X-Robots-Tag`, and `/posts` returns 307 to `/posts/`.
