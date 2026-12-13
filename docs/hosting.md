@@ -181,6 +181,14 @@ Confirmed against the dashboard on 2026-12-13: the build command, the deploy com
 - Does Workers Builds clone submodules by itself? Not determined. `build.sh` fetches them either way, so a successful build does not show it.
 - Does the build image run `./build.sh` without a `chmod`? Yes. The file is committed with the executable bit (mode `100755`), the build command is `./build.sh` alone, and the production builds succeed.
 
+#### Merging while the preview build is running
+
+A pull request merged while the preview build of `commitconfirm-com` is still running gets that build cancelled about ten seconds after the merge. GitHub then shows the check "Workers Builds: commitconfirm-com" as failed. This happened on pull requests 46, 50 and 51, each merged about a minute after it was opened.
+
+The failure is cosmetic: production builds on `main` are not affected. What triggers the cancellation, the deletion of the head branch or the closing of the pull request, is inferred and not confirmed.
+
+The site build takes about 80 to 90 seconds, and its check can appear late, after "Build and check links" and "Workers Builds: consentfactory-redirects" have already passed. Before merging, wait until all three checks are listed and completed.
+
 ### Worker domains
 
 Observed on 2026-12-13.
