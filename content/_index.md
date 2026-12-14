@@ -2,7 +2,15 @@
 
 My name is Jimmy Taylor. This is my technical blog, although I had another one as well, [consentfactory.com](https://www.consentfactory.com), but all that content has moved over here. 
 
-I also built [Fortcast](https://fortcast.app/), a free, open-source tool that tells you who to see at Treefort Music Fest based on the artists you already like.
+This site is run by commitconfirm LLC.
+
+## Projects
+
+- [Fortcast](https://fortcast.app), a commitconfirm LLC project: a free, open-source tool that tells you who to see at Treefort Music Fest based on the artists you already like.
+
+## Contact
+
+Email [contact@commitconfirm.com](mailto:contact@commitconfirm.com).
 
 > **Disclaimer**:
 > 
