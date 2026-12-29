@@ -2,7 +2,7 @@
 
 How commitconfirm.com is built and served, and which settings live outside this repository.
 
-> **Status: the move is done.** Since 2026-12-13 the site is served by the Cloudflare Worker `commitconfirm-com`. The old Cloudflare Pages project still exists, with its deployments disabled and no custom domains, until it is deleted on or after 2026-12-27; see [Move from Pages](#move-from-pages). The dashboard values below were observed on 2026-12-13. consentfactory.com has redirected to this site since the same day; see [Zone settings and DNS records for consentfactory.com](#zone-settings-and-dns-records-for-consentfactorycom).
+> **Status: the move is done.** Since 2026-12-13 the site is served by the Cloudflare Worker `commitconfirm-com`. The old Cloudflare Pages project was deleted on 2026-12-28; see [Move from Pages](#move-from-pages). The dashboard values below were observed on 2026-12-13 unless a later date is given. consentfactory.com has redirected to this site since 2026-12-13, and its cutover was finished on 2026-12-28; see [Zone settings and DNS records for consentfactory.com](#zone-settings-and-dns-records-for-consentfactorycom).
 
 The decision behind this setup is in [ADR 0001](adr/0001-workers-static-assets.md).
 
@@ -129,7 +129,7 @@ The last row is what a preview address answers for an unknown path when the requ
 | `www.commitconfirm.com` | 301 to `https://commitconfirm.com`, same path and query string | Zone redirect rule plus a proxied placeholder DNS record (dashboard) |
 | Production `workers.dev` address | Off | `wrangler.toml` |
 | Preview `workers.dev` addresses | One per non-`main` branch. Public to anyone with the address. Cloudflare adds `X-Robots-Tag: noindex`. | `wrangler.toml` and Workers Builds |
-| `commitconfirm-com.pages.dev` | Redirects to the apex with a Bulk Redirect while the old Pages project exists | Dashboard |
+| `commitconfirm-com.pages.dev` | Not served since the Pages project was deleted on 2026-12-28 (HTTP 530). From 2026-12-13 until then a Bulk Redirect sent it to the apex. | Not configured |
 
 `_redirects` cannot redirect a whole hostname on Workers, which is why the `www` redirect is a zone rule and not a file in this repository.
 
@@ -202,16 +202,16 @@ The custom domain is added in the dashboard, not in `wrangler.toml`. The next pr
 
 ### Zone settings for commitconfirm.com
 
-Observed on 2026-12-13, from the dashboard and with `curl`.
+Observed on 2026-12-13, from the dashboard and with `curl`. The HSTS and Bulk Redirect rows were observed on 2026-12-28.
 
 | Setting | Before the move | Target | Observed after the change |
 |---|---|---|---|
 | SSL/TLS encryption mode | Flexible | Full (strict) | Full (strict) |
 | Minimum TLS version | 1.0 | 1.2 | 1.2 (`curl --tls-max 1.1` fails) |
 | Always Use HTTPS | off | on | on (`http://commitconfirm.com/` returns 301 to https) |
-| HSTS | off | 12 months, includeSubDomains, no preload, set at the zone edge | on at the zone: 12 months, includeSubDomains, no preload. Responses carry `strict-transport-security: max-age=31536000; includeSubDomains`. The one-week `max-age=300` ramp step sent from `static/_headers` from 2026-12-13 has been removed. |
+| HSTS | off | 12 months, includeSubDomains, no preload, set at the zone edge | on at the zone: 12 months, includeSubDomains, no preload. Responses carry `strict-transport-security: max-age=31536000; includeSubDomains`. The one-week `max-age=300` ramp step sent from `static/_headers` from 2026-12-13 has been removed. Enabled on 2026-12-28. The apex 200, the `www` 301, a 307 and a 404 each carry the header exactly once; redirects answered over plain http carry none. The zone's No-Sniff Header option is off: `nosniff` comes from `static/_headers`. |
 | Redirect rule: `www` to apex | none | 301, path and query string preserved | live: rule "Redirect www to apex", wildcard `http*://www.*` to `https://${2}`, 301, query string preserved. `https://www.commitconfirm.com/posts/?a=1` returns one 301 to `https://commitconfirm.com/posts/?a=1`; the `http://` form also returns one 301 to the https apex. |
-| Bulk Redirect: `commitconfirm-com.pages.dev` to apex | none | present while the Pages project exists | live: account list `pages_dev_to_apex` with rule "Redirect pages.dev to apex", to `https://commitconfirm.com`, 301, with preserve query string, include subdomains, subpath matching and preserve path suffix. Returns 301 with path and query string kept. |
+| Bulk Redirect: `commitconfirm-com.pages.dev` to apex | none | present while the Pages project exists | removed: the rule "Redirect pages.dev to apex" and the account list `pages_dev_to_apex` were deleted on 2026-12-28, after the Pages project. From 2026-12-13 until then the rule returned 301 to `https://commitconfirm.com` with path and query string kept. |
 | Other rules (page, transform, cache, configuration, origin, firewall) | none | none | none: no rewrite, configuration, origin, transform, cache or page rules |
 | Email Address Obfuscation | on | off | off |
 | Browser cache TTL | 4 hours | 4 hours (default, unchanged) | 4 hours |
@@ -220,9 +220,11 @@ Observed on 2026-12-13, from the dashboard and with `curl`.
 
 Until the move, every HTML page served from Pages carried a Cloudflare Web Analytics script that the Pages project inserted at the edge. Since the move, the zone's automatic Web Analytics setup inserts the script (`static.cloudflareinsights.com/beacon.min.js`) on the Worker's custom domain. This was confirmed in a real browser after the swap on 2026-12-13. The script is inserted for browsers only and is not visible to `curl`. It is still the only difference between this repository's build output and the live pages.
 
+When the Pages project was deleted on 2026-12-28, the delete dialog listed the Web Analytics entry for the `pages.dev` hostname as removed with it. That was not checked separately afterwards.
+
 ### DNS records for commitconfirm.com
 
-Observed on 2026-12-13. The "before" column holds only what was publicly observable before the move. Verification tokens and report addresses are left out on purpose.
+Observed on 2026-12-13, with one record added to the table on 2026-12-28. The "before" column holds only what was publicly observable before the move. Verification tokens and report addresses are left out on purpose.
 
 | Purpose | Before the move | After the move |
 |---|---|---|
@@ -231,7 +233,7 @@ Observed on 2026-12-13. The "before" column holds only what was publicly observa
 | MX | Microsoft 365 | unchanged |
 | SPF | `v=spf1 include:spf.protection.outlook.com ~all` | unchanged by the move. `-all` is planned around 2027-01-10. |
 | DKIM | none | `selector1` and `selector2` CNAMEs to Microsoft 365 DKIM, 2048-bit, signing enabled |
-| DMARC | none | `v=DMARC1; p=none` with `rua` to Cloudflare DMARC Management. `p=reject` is planned around 2027-01-10, after clean reports. |
+| DMARC | none | `v=DMARC1; p=none` with `rua` to Cloudflare DMARC Management. `p=reject` is planned around 2027-01-10, after clean reports. In the 30 days to 2026-12-28 DMARC Management showed 1 reported email, which passed. |
 | CAA | none | `issue` and `issuewild` for `pki.goog` and `letsencrypt.org` |
 | Microsoft 365 service records | `autodiscover` and two device-enrolment CNAMEs | unchanged |
 | DNSSEC | on, validating | unchanged |
@@ -251,6 +253,7 @@ Full record table:
 | TXT | `commitconfirm.com` | Microsoft 365 domain verification (value omitted) | DNS only | | |
 | TXT | `commitconfirm.com` | Google Search Console domain verification (value omitted) | DNS only | | Added 2026-12-13. Must be kept. |
 | TXT | `_dmarc` | `v=DMARC1; p=none`, with `rua` to Cloudflare DMARC Management (address omitted) | DNS only | | |
+| CNAME | (name omitted) | Bing verification (value omitted) | | | Seen in the dashboard on 2026-12-28, which lists 17 records. Not in this table before that date; when it was added is not recorded. |
 | CNAME | `selector1._domainkey` | Microsoft 365 DKIM hostname | DNS only | | 2048-bit, signing enabled |
 | CNAME | `selector2._domainkey` | Microsoft 365 DKIM hostname | DNS only | | 2048-bit, signing enabled |
 | CNAME | `autodiscover` | `autodiscover.outlook.com` | DNS only | 1 hr | |
@@ -259,9 +262,9 @@ Full record table:
 
 ### Zone settings and DNS records for consentfactory.com
 
-Since 2026-12-13 every URL on `consentfactory.com` and `www.consentfactory.com` returns one 301 to commitconfirm.com. The Worker `consentfactory-redirects` answers them; its code and redirect map are in `redirector/`, and Workers Builds deploys it from that directory. The old WordPress site still exists on shared hosting behind the routes and is no longer reachable through them. The plan and its step numbers are in [issue 20](https://github.com/commitconfirm/commitconfirm-com/issues/20) and [issue 32](https://github.com/commitconfirm/commitconfirm-com/issues/32).
+Since 2026-12-13 every URL on `consentfactory.com` and `www.consentfactory.com` returns one 301 to commitconfirm.com. The Worker `consentfactory-redirects` answers them; its code and redirect map are in `redirector/`, and Workers Builds deploys it from that directory. Since step 6 on 2026-12-28 no public DNS record points at the shared hosting where the old WordPress site still exists. The plan and its step numbers are in [issue 20](https://github.com/commitconfirm/commitconfirm-com/issues/20), [issue 32](https://github.com/commitconfirm/commitconfirm-com/issues/32) and [issue 33](https://github.com/commitconfirm/commitconfirm-com/issues/33).
 
-Observed on 2026-12-13, from the dashboard and with `curl`.
+Observed on 2026-12-13, from the dashboard and with `curl`. What step 6 changed was observed on 2026-12-28.
 
 #### Worker routes
 
@@ -286,10 +289,11 @@ The routes have no scheme, so they match http and https. Query strings are dropp
 | Bot Fight Mode | on | off |
 | Email Address Obfuscation | on | unchanged |
 | DMARC Management | offered, not enabled | unchanged |
+| Web Analytics | not recorded | set to Disable on 2026-12-28 (step 6) |
 
 #### Registrar
 
-Cloudflare Registrar. Expires 2027-03-23, auto-renew on. DNSSEC is signed. The domain, its proxied records and its certificates must be kept for as long as the redirects are wanted.
+Cloudflare Registrar. Expires 2027-03-23, auto-renew on, as recorded on 2026-12-13. On 2026-12-28 the Cloudflare dashboard showed the registration as renewing on 2027-02-21. The two dates differ and which one applies has not been checked. DNSSEC is signed. The domain, its proxied records and its certificates must be kept for as long as the redirects are wanted.
 
 #### DNS records
 
@@ -297,38 +301,41 @@ Verification tokens, report addresses and server addresses are left out on purpo
 
 | Purpose | Before the cutover | After the cutover |
 |---|---|---|
-| Apex and `www` (web) | A records to the shared-hosting address, proxied | unchanged until step 6, when they become proxied placeholder records. The Worker routes answer in front of them. |
-| `ftp`, `mysql`, `ssh` | A records to the shared-hosting address, proxied | unchanged until step 6, when they are removed |
+| Apex and `www` (web) | A records to the shared-hosting address, proxied | `A 192.0.2.0`, proxied, since step 6 on 2026-12-28: placeholders with no server behind them. The Worker routes answer in front of them. |
+| `ftp`, `mysql`, `ssh` | A records to the shared-hosting address, proxied | removed at step 6 on 2026-12-28 |
+| One CNAME for a personal host | DNS only | removed at step 6 on 2026-12-28 |
 | MX | Microsoft 365 | unchanged |
 | SPF | `v=spf1 include:spf.protection.outlook.com -all` | unchanged |
-| DKIM | `selector1` and `selector2` CNAMEs to Microsoft 365 DKIM | unchanged by the cutover. `selector2` is 2048-bit since the key rotation on 2026-12-13. `selector1` stays 1024-bit until the second rotation, on or after 2026-12-18. |
+| DKIM | `selector1` and `selector2` CNAMEs to Microsoft 365 DKIM | unchanged by the cutover. `selector2` is 2048-bit since the key rotation on 2026-12-13. `selector1` is 2048-bit since the second rotation on 2026-12-28. After that rotation Microsoft 365 Defender showed "Rotating keys for this domain and signing DKIM signatures." To recheck on or after 2027-01-01: the status is back to plain signing, and a real outbound message shows `dkim=pass` and `dmarc=pass`. |
 | DMARC | `v=DMARC1; p=reject` with a `rua` report address | unchanged |
-| CAA | none | none yet. Planned after the soak. |
+| CAA | none | `issue` and `issuewild` for `pki.goog` and `letsencrypt.org`, added at step 6 on 2026-12-28 |
 | Microsoft 365 service records | `autodiscover`, two device-enrolment CNAMEs, and five older sign-in and Skype for Business records | `msoid`, `lyncdiscover` and `sip` CNAMEs and the `_sip._tls` SRV were removed on 2026-12-13, before the cutover. The `_sipfederationtls._tcp` SRV is kept on purpose. |
 | Search Console verification | none | TXT at the apex, added 2026-12-13. Must be kept. |
 | DNSSEC | signed | unchanged |
 
-Full record table, after the cutover:
+Full record table, after step 6 on 2026-12-28:
 
 | Type | Name | Content | Proxy | TTL | Notes |
 |---|---|---|---|---|---|
-| A | `consentfactory.com` | shared-hosting address | Proxied | Auto | Becomes a placeholder at step 6. |
-| A | `www` | shared-hosting address | Proxied | Auto | Becomes a placeholder at step 6. |
-| A | `ftp` | shared-hosting address | Proxied | Auto | Unused. Removed at step 6. |
-| A | `mysql` | shared-hosting address | Proxied | Auto | Unused. Removed at step 6. |
-| A | `ssh` | shared-hosting address | Proxied | Auto | Unused. Removed at step 6. |
+| A | `consentfactory.com` | `192.0.2.0` | Proxied | Auto | Placeholder so the Worker route can answer. No server is behind it. |
+| A | `www` | `192.0.2.0` | Proxied | Auto | Placeholder, as above. |
+| CAA | `consentfactory.com` | `0 issue "pki.goog"` | DNS only | | Cloudflare also serves its own CA entries alongside these four. |
+| CAA | `consentfactory.com` | `0 issue "letsencrypt.org"` | DNS only | | |
+| CAA | `consentfactory.com` | `0 issuewild "pki.goog"` | DNS only | | |
+| CAA | `consentfactory.com` | `0 issuewild "letsencrypt.org"` | DNS only | | |
 | MX | `consentfactory.com` | `consentfactory-com.mail.protection.outlook.com`, priority 0 | DNS only | 4 hr | Microsoft 365 |
 | TXT | `consentfactory.com` | `v=spf1 include:spf.protection.outlook.com -all` | DNS only | 4 hr | SPF |
 | TXT | `consentfactory.com` | Microsoft 365 domain verification (value omitted) | DNS only | 4 hr | |
 | TXT | `consentfactory.com` | Google Search Console domain verification (value omitted) | DNS only | | Added 2026-12-13. Must be kept. |
 | TXT | `_dmarc` | `v=DMARC1; p=reject`, with a `rua` report address (address omitted) | DNS only | Auto | |
-| CNAME | `selector1._domainkey` | Microsoft 365 DKIM | DNS only | Auto | 1024-bit until the second rotation, on or after 2026-12-18 |
+| CNAME | `selector1._domainkey` | Microsoft 365 DKIM | DNS only | Auto | 2048-bit since the second rotation on 2026-12-28 |
 | CNAME | `selector2._domainkey` | Microsoft 365 DKIM | DNS only | Auto | 2048-bit |
 | CNAME | `autodiscover` | `autodiscover.outlook.com` | DNS only | Auto | |
 | CNAME | `enterpriseenrollment` | `enterpriseenrollment.manage.microsoft.com` | DNS only | Auto | |
 | CNAME | `enterpriseregistration` | `enterpriseregistration.windows.net` | DNS only | Auto | |
 | SRV | `_sipfederationtls._tcp` | `1 5061 sipfed.online.lync.com`, priority 100 | DNS only | 4 hr | Kept on purpose. |
-| CNAME | (name omitted) | (omitted) | DNS only | 5 min | One DNS-only CNAME for a personal host, to be removed after the soak. |
+
+Removed at step 6: the `ftp`, `mysql` and `ssh` A records, which were unused, and one DNS-only CNAME for a personal host.
 
 #### Verification
 
@@ -336,17 +343,30 @@ The private inventory of 406 old URLs was replayed against the live site on 2026
 
 Search Console: a change of address from consentfactory.com to commitconfirm.com was filed on 2026-12-13, and the sitemap was submitted for commitconfirm.com.
 
+The soak ran from 2026-12-13 and passed. Read on 2026-12-28:
+
+- Worker `consentfactory-redirects`: 44.61k invocations since 2026-12-13, all answered 301, 0.0% errors, P99 CPU time 2.3 ms. The busiest day was roughly 5,000 to 6,000 requests, read off the dashboard chart, against the free limit of 100,000 a day.
+- Search Console: the change of address is registered from 2026-12-13, and neither property shows server or redirect errors. commitconfirm.com has 94 pages indexed and its sitemap was last read on 2026-12-23 with 91 URLs. On consentfactory.com 97% of crawl responses are 301.
+- Replay: 429 paths (the 406-URL inventory and 23 samples) on both hosts over http and https, 1,716 requests. Each returned exactly one 301 to the expected URL. Of the 406 targets, 381 return 200 and 25 return 404, the decided set.
+
+The scheduled checks on 2026-12-20 and 2026-12-27 could not reach the sites from their sandbox, so the soak was judged on 2026-12-28.
+
+After step 6 on 2026-12-28 the same 1,716-request replay passed again. The MX, SPF, DMARC, DKIM, Microsoft 365 CNAME and SRV answers were identical before and after the change. The removed names return no answer, DNSSEC validates and the certificate verifies. The mail test that issue 33 asks for, one message sent and one received, has not been run.
+
 #### Rollback
 
-Turn Always Use HTTPS on, re-enable the two custom rules and Bot Fight Mode, and delete the two routes. WordPress then answers again with no DNS change. Browsers and crawlers that already received a 301 keep it.
+Until step 6: turn Always Use HTTPS on, re-enable the two custom rules and Bot Fight Mode, and delete the two routes; WordPress then answers again with no DNS change. Since step 6 on 2026-12-28 the apex and `www` A records must also be put back to the shared-hosting address, which is kept privately with the other values from before step 6, and this works only while the hosting account exists. Browsers and crawlers that already received a 301 keep it.
 
 #### Still to do
 
-The soak runs until about 2026-12-27. Then step 6 ([issue 33](https://github.com/commitconfirm/commitconfirm-com/issues/33)): the apex and `www` records become proxied placeholders, the unused records are removed, and CAA records are added.
+- The mail test of step 6: one message sent from and one received at consentfactory.com ([issue 33](https://github.com/commitconfirm/commitconfirm-com/issues/33)).
+- The two disabled custom rules are still in the zone. Whether to delete them is undecided.
+- The DKIM recheck on or after 2027-01-01, described in the DNS table above ([issue 26](https://github.com/commitconfirm/commitconfirm-com/issues/26)).
+- The owner cancels the shared hosting no earlier than two weeks after step 6, so on or after 2027-01-11 ([issue 34](https://github.com/commitconfirm/commitconfirm-com/issues/34)).
 
 ## Move from Pages
 
-The order follows Cloudflare's migration guide. Each step is a live change made outside this repository. Steps 1 to 6 were done on 2026-12-13. Step 7 is due on or after 2026-12-27.
+The order follows Cloudflare's migration guide. Each step is a live change made outside this repository. Steps 1 to 6 were done on 2026-12-13. Step 7 was done on 2026-12-28.
 
 1. Create the Worker `commitconfirm-com`, connect this repository with Workers Builds using the settings above, and let it build. Verify the site on a preview address: pages, the 404 page, trailing-slash redirects and the `X-Robots-Tag: noindex` header.
 2. Set the zone to minimum TLS 1.2, Always Use HTTPS on and SSL mode Full (strict).
@@ -356,9 +376,11 @@ The order follows Cloudflare's migration guide. Each step is a live change made 
 6. Add the Bulk Redirect from `commitconfirm-com.pages.dev` to the apex.
 7. Two weeks later, delete the Pages project together with its Bulk Redirect list `pages_dev_to_apex` and rule.
 
-State of the Pages project `commitconfirm-com` since 2026-12-13: automatic deployments are disabled for production and preview, and both custom domains are removed. Removing them deleted both CNAME records to `commitconfirm-com.pages.dev`.
+From 2026-12-13 the Pages project `commitconfirm-com` had automatic deployments disabled for production and preview and both custom domains removed. Removing them deleted both CNAME records to `commitconfirm-com.pages.dev`.
 
-Rollback, while the Pages project exists: remove the Worker custom domain and the `www` A record, then add both custom domains to the Pages project again, which recreates the CNAME records.
+On 2026-12-28 the Pages project was deleted, and then the Bulk Redirect rule "Redirect pages.dev to apex" and its list `pages_dev_to_apex`. Afterwards `commitconfirm.com` returns 200 with the expected content, the Worker `commitconfirm-com` is unchanged, and `commitconfirm-com.pages.dev` no longer serves (HTTP 530).
+
+There is no rollback to Pages any more. While the project existed it was: remove the Worker custom domain and the `www` A record, then add both custom domains to the Pages project again, which recreates the CNAME records.
 
 ### After the move, verify
 

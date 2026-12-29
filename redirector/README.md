@@ -9,8 +9,10 @@ It implements two decisions:
 - the contract, [Define the redirect contract for every legacy URL class](https://github.com/commitconfirm/commitconfirm-com/issues/10)
 - the mechanism, [Choose the redirect mechanism and cutover sequence](https://github.com/commitconfirm/commitconfirm-com/issues/20)
 
-The Worker is not attached to any route yet. Attaching it is a manual cutover
-step, described [below](#cutover).
+Since 2026-12-13 the Worker is attached to two routes on the consentfactory.com
+zone and answers all of its traffic. The cutover, described
+[below](#cutover), is complete through step 6. The live settings are recorded in
+[docs/hosting.md](../docs/hosting.md#zone-settings-and-dns-records-for-consentfactorycom).
 
 ## How it works
 
@@ -21,7 +23,7 @@ step, described [below](#cutover).
 | `redirect-map.json` | The one data file: post slugs, fixed targets, parentless attachment pages, the term table and the named targets. Generated; do not edit by hand. |
 | `src/bulk.ts` | The same table as rows of a Cloudflare Bulk Redirect List (the fallback). |
 | `scripts/` | Generators for the map and the fallback, and the inventory replay. |
-| `wrangler.jsonc` | Worker configuration. No routes, no bindings, no secrets. |
+| `wrangler.jsonc` | Worker configuration. No routes (they are attached in the dashboard), no bindings, no secrets. |
 
 The function reads only the path. Scheme, host and query string play no part,
 so `http`/`https`, apex/`www` and the `workers.dev` preview host all give the
@@ -117,8 +119,8 @@ reach their file, and exits non-zero if any URL does not
 get one clean `301` or if its variants disagree. Nothing leaves the machine.
 Do not paste `--list` output into an issue or pull request.
 
-Before cutover the same inventory is replayed against the deployed preview URL;
-see [Cutover](#cutover).
+Before the cutover the same inventory was replayed against the deployed preview
+URL, and during and after it against the live hosts; see [Cutover](#cutover).
 
 ## Regenerate the map
 
@@ -176,8 +178,8 @@ a Cloudflare setting and is not part of this folder.
 - `workers_dev` is `false`: the Worker has no production `workers.dev` URL.
 - `preview_urls` is `true` and the `previews` block is present, so builds of
   other branches get a `workers.dev` preview URL to test against.
-- There is no `routes` key. Until a route is attached, the Worker receives no
-  traffic for consentfactory.com.
+- There is no `routes` key. The two routes that send consentfactory.com traffic
+  to the Worker are attached in the dashboard; see [Cutover](#cutover).
 
 Do not run `wrangler deploy` by hand except with `--dry-run`.
 
@@ -185,7 +187,9 @@ Do not run `wrangler deploy` by hand except with `--dry-run`.
 
 The full sequence, with checks and rollbacks, is in the
 [mechanism decision](https://github.com/commitconfirm/commitconfirm-com/issues/20).
-The steps that concern this Worker:
+Steps 0 to 4 were done on 2026-12-13, the soak of step 5 ran from that day and
+was judged passed on 2026-12-28, and step 6 was done on 2026-12-28. The steps,
+as they concern this Worker:
 
 0. **Before any route.** CI is green. Replay the inventory against the preview
    URL: one `301` per URL and the expected `Location`. Check that every
@@ -215,6 +219,13 @@ The steps that concern this Worker:
    `https://commitconfirm.com/...`.
 5. Soak for two weeks, watching the Worker's request count against the quota.
 6. Swap the A records for placeholders.
+
+The routes `consentfactory.com/*` and `www.consentfactory.com/*` are live and
+set to fail open. During the soak the Worker handled 44.61k requests, all
+answered `301` with no errors, and its busiest day was roughly 5,000 to 6,000
+requests against the limit of 100,000. Since step 6 the apex and `www` records
+are placeholders, so deleting the routes no longer puts WordPress back by
+itself; see Rollback in [docs/hosting.md](../docs/hosting.md#rollback).
 
 Routes are attached by hand in the dashboard and are deliberately not in
 `wrangler.jsonc`. This is the setup Cloudflare documents for managing routes
