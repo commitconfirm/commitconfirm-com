@@ -85,10 +85,9 @@ Differences from Cloudflare Pages that a reader of old notes should know:
 | `X-Frame-Options` | `DENY` | No framing, for browsers that predate `frame-ancestors`. |
 | `Permissions-Policy` | sensors, camera, microphone, geolocation, payment, USB and Topics all off | The site uses none of them. |
 | `Cross-Origin-Opener-Policy` | `same-origin` | A window opened from another site cannot reach this one. |
-| `Strict-Transport-Security` | `max-age=300` | The first step of the HSTS ramp, started 2026-12-13. Removed when HSTS is enabled at the zone. |
 | `X-Robots-Tag` | `noindex`, on `workers.dev` hostnames only | Previews are never indexed. |
 
-Not sent, on purpose: `Access-Control-Allow-Origin` (Pages added a wildcard; nothing needs it), `Cross-Origin-Resource-Policy` and `Cross-Origin-Embedder-Policy` (they would break feed readers and old hotlinks). The long-lived `Strict-Transport-Security` value will be a zone setting, so that it also covers the redirects this file cannot reach; see [Zone settings](#zone-settings-for-commitconfirmcom).
+Not sent, on purpose: `Access-Control-Allow-Origin` (Pages added a wildcard; nothing needs it), `Cross-Origin-Resource-Policy` and `Cross-Origin-Embedder-Policy` (they would break feed readers and old hotlinks). `Strict-Transport-Security` is not set in this file. HSTS is set at the zone (12 months, includeSubDomains, no preload), so that it also covers the redirects this file cannot reach; see [Zone settings](#zone-settings-for-commitconfirmcom).
 
 The content security policy, one directive at a time:
 
@@ -210,7 +209,7 @@ Observed on 2026-12-13, from the dashboard and with `curl`.
 | SSL/TLS encryption mode | Flexible | Full (strict) | Full (strict) |
 | Minimum TLS version | 1.0 | 1.2 | 1.2 (`curl --tls-max 1.1` fails) |
 | Always Use HTTPS | off | on | on (`http://commitconfirm.com/` returns 301 to https) |
-| HSTS | off | set at the zone edge, per the security header policy | not enabled at the zone yet. `static/_headers` sends `max-age=300` as the first ramp step. Zone HSTS (12 months, includeSubDomains, no preload) is planned on or after 2026-12-20. |
+| HSTS | off | 12 months, includeSubDomains, no preload, set at the zone edge | on at the zone: 12 months, includeSubDomains, no preload. Responses carry `strict-transport-security: max-age=31536000; includeSubDomains`. The one-week `max-age=300` ramp step sent from `static/_headers` from 2026-12-13 has been removed. |
 | Redirect rule: `www` to apex | none | 301, path and query string preserved | live: rule "Redirect www to apex", wildcard `http*://www.*` to `https://${2}`, 301, query string preserved. `https://www.commitconfirm.com/posts/?a=1` returns one 301 to `https://commitconfirm.com/posts/?a=1`; the `http://` form also returns one 301 to the https apex. |
 | Bulk Redirect: `commitconfirm-com.pages.dev` to apex | none | present while the Pages project exists | live: account list `pages_dev_to_apex` with rule "Redirect pages.dev to apex", to `https://commitconfirm.com`, 301, with preserve query string, include subdomains, subpath matching and preserve path suffix. Returns 301 with path and query string kept. |
 | Other rules (page, transform, cache, configuration, origin, firewall) | none | none | none: no rewrite, configuration, origin, transform, cache or page rules |
